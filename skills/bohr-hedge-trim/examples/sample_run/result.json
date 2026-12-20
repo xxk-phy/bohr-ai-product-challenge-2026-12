@@ -1,0 +1,22 @@
+{
+  "status": "ok",
+  "documents": [
+    {
+      "file": "manuscript.md",
+      "chars_before": 258,
+      "chars_after": 210,
+      "n_changes": 5,
+      "n_keeps": 0,
+      "n_pending": 0,
+      "numbers_ok": true,
+      "numbers_missing": []
+    }
+  ],
+  "stats": {
+    "docs": 1,
+    "changes": 5,
+    "keeps": 0,
+    "pending": 0
+  },
+  "uncertainties": []
+}

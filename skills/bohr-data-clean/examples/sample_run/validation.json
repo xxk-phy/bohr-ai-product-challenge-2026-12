@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": {
+    "every_change_has_rule": true,
+    "every_change_has_formula": true,
+    "raw_kept_for_every_row": true,
+    "no_filled_missing": true,
+    "pending_exported": true,
+    "rows_conserved": true,
+    "passed": true
+  }
+}

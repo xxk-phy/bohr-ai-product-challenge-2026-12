@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "field_rules": [
+    {"id": "F001", "pattern": ["band gap", "bandgap", "eg", "带隙", "禁带宽度", "energy gap"], "canonical": "bandgap_eV", "unit": "eV", "note": "bandgap 一律换算到 eV"},
+    {"id": "F002", "pattern": ["pce", "power conversion efficiency", "效率", "光电转换效率", "efficiency"], "canonical": "pce_pct", "unit": "%", "note": "效率统一为百分数，0-1 小数先 ×100"},
+    {"id": "F003", "pattern": ["temperature", "temp", "温度", "退火温度"], "canonical": "temperature_K", "unit": "K", "note": "摄氏度 → K，加 273.15"},
+    {"id": "F004", "pattern": ["pressure", "压力", "压强"], "canonical": "pressure_Pa", "unit": "Pa", "note": "bar/atm/MPa 统一到 Pa"},
+    {"id": "F005", "pattern": ["thickness", "厚度", "film thickness"], "canonical": "thickness_nm", "unit": "nm", "note": "um/mm 统一到 nm"},
+    {"id": "F006", "pattern": ["time", "duration", "时间", "退火时间", "时长"], "canonical": "time_s", "unit": "s", "note": "min/h 统一到 s"},
+    {"id": "F007", "pattern": ["material", "material name", "材料", "样品", "sample", "species"], "canonical": "material", "unit": "", "note": "物质名保留原文，另出 normalized 列"},
+    {"id": "F008", "pattern": ["metric", "indicator", "指标", "性能指标"], "canonical": "metric", "unit": "", "note": "指标名归一"},
+    {"id": "F009", "pattern": ["condition", "conditions", "条件", "实验条件"], "canonical": "condition", "unit": "", "note": "条件串保留，作为去重键的一部分"},
+    {"id": "F010", "pattern": ["reference", "source", "paper", "文献", "来源", "出处"], "canonical": "source", "unit": "", "note": "来源必须保留，用于追回"}
+  ],
+  "unit_rules": [
+    {"id": "U001", "from": "meV", "to": "eV", "factor": 0.001, "formula": "value_eV = value_meV * 0.001"},
+    {"id": "U002", "from": "J", "to": "eV", "factor": 6.241509074e18, "formula": "value_eV = value_J * 6.241509074e18"},
+    {"id": "U003", "from": "C", "to": "K", "offset": 273.15, "formula": "value_K = value_C + 273.15"},
+    {"id": "U004", "from": "°C", "to": "K", "offset": 273.15, "formula": "value_K = value_C + 273.15"},
+    {"id": "U005", "from": "K", "to": "K", "factor": 1, "formula": "恒等"},
+    {"id": "U006", "from": "MPa", "to": "Pa", "factor": 1e6, "formula": "value_Pa = value_MPa * 1e6"},
+    {"id": "U007", "from": "kPa", "to": "Pa", "factor": 1e3, "formula": "value_Pa = value_kPa * 1e3"},
+    {"id": "U008", "from": "bar", "to": "Pa", "factor": 1e5, "formula": "value_Pa = value_bar * 1e5"},
+    {"id": "U009", "from": "atm", "to": "Pa", "factor": 101325, "formula": "value_Pa = value_atm * 101325"},
+    {"id": "U010", "from": "um", "to": "nm", "factor": 1000, "formula": "value_nm = value_um * 1000"},
+    {"id": "U011", "from": "μm", "to": "nm", "factor": 1000, "formula": "value_nm = value_um * 1000"},
+    {"id": "U012", "from": "mm", "to": "nm", "factor": 1e6, "formula": "value_nm = value_mm * 1e6"},
+    {"id": "U013", "from": "min", "to": "s", "factor": 60, "formula": "value_s = value_min * 60"},
+    {"id": "U014", "from": "h", "to": "s", "factor": 3600, "formula": "value_s = value_h * 3600"},
+    {"id": "U015", "from": "hr", "to": "s", "factor": 3600, "formula": "value_s = value_hr * 3600"},
+    {"id": "U016", "from": "fraction", "to": "%", "factor": 100, "formula": "value_pct = value_fraction * 100"}
+  ],
+  "range_rules": [
+    {"id": "R001", "field": "bandgap_eV", "min": 0.1, "max": 7.0, "note": "常见半导体带隙区间，越界需复核"},
+    {"id": "R002", "field": "pce_pct", "min": 0.0, "max": 47.6, "note": "单结电池记录约 47.6%，越界疑单位错"},
+    {"id": "R003", "field": "temperature_K", "min": 1.0, "max": 3000.0, "note": "实验温度合理区间"},
+    {"id": "R004", "field": "pressure_Pa", "min": 0.0, "max": 1.0e10, "note": "10 GPa 以上需复核"},
+    {"id": "R005", "field": "thickness_nm", "min": 0.1, "max": 1.0e7, "note": "10 mm 以上需复核"},
+    {"id": "R006", "field": "time_s", "min": 0.0, "max": 1.0e7, "note": "约 115 天以上需复核"}
+  ],
+  "synonym_rules": [
+    {"id": "S001", "field": "material", "map": {"MAPbI3": ["CH3NH3PbI3", "CH₃NH₃PbI₃", "methylammonium lead iodide"]},
+     "note": "钙钛矿甲胺铅碘三种写法归一"},
+    {"id": "S002", "field": "material", "map": {"FAPbI3": ["HC(NH2)2PbI3", "α-FAPbI3", "formamidinium lead iodide"]},
+     "note": "甲脒铅碘归一"},
+    {"id": "S003", "field": "metric", "map": {"PCE": ["power conversion efficiency", "光电转换效率", "efficiency", "效率"]},
+     "note": "效率指标名归一"},
+    {"id": "S004", "field": "metric", "map": {"Eg": ["bandgap", "band gap", "带隙", "optical gap"]},
+     "note": "带隙指标名归一"}
+  ],
+  "compound_unit_blacklist": ["mA/cm2", "mA cm-2", "Ω·cm2", "ohm cm2", "S/cm", "cm2/Vs", "eV/atom", "%/K"],
+  "dedup": {
+    "note": "键 = ( материала归一, 指标归一, 条件归一 )；同键同值判重复记录，同键异值判重复实验（待确认，不错并）",
+    "same_value_tol": 0.02
+  }
+}

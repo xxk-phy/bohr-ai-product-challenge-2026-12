@@ -1,0 +1,7 @@
+ref_id,status,rule,rid,source,title_sim,doi,year,title
+R001,hit,doi_exact,rec-0001,crossref,1.0,10.1103/PhysRevA.101.012345,2020,Quantum Fisher information flow in open quantum systems
+R002,hit,title_fuzzy,rec-0001,crossref,1.0,10.1103/PhysRevA.102.012345,2020,Quantum Fisher Information Flow in Open Quantum Systems
+R003,hit,pmid_exact,rec-0003,crossref,1.0,,2019,Non-Markovian quantum metrology with Fisher information
+R004,miss,no_match,rec-0001,crossref,0.2605,10.1007/BF00012345,2003,Early decoherence models in quantum optics
+R005,miss,no_match,rec-0004,crossref,0.1676,10.1103/PhysRevB.90.205101,2018,Topological insulator surface states probed by ARPES
+R006,miss,no_match,rec-0004,crossref,0.574,,2021,Quantum Fisher information in trapped ions

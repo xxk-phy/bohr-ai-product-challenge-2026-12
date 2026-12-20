@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": {
+    "revised_complete": true,
+    "every_change_has_before_after": true,
+    "every_change_has_rule": true,
+    "numbers_preserved": true,
+    "keeps_logged_with_marker": true,
+    "no_change_without_candidate": true,
+    "passed": true
+  }
+}

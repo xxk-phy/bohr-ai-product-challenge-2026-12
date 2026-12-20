@@ -1,0 +1,7 @@
+# 提交说明：bohr-figure-studio
+
+好任务：针对玻尔产品周赛「科研绘图」系列（规范导出与文件检查、曲线数据恢复、样本计数与误差线、荧光显微组图、电池充放电循环图、XRD 图稿修复、文字修正与双语排版、局部修改与版本保护、系列图风格统一、关系图箭头校正）的通用技能：输入技术要求 JSON + 作图脚本 / 图稿素材 / 数据表，输出真实生成的图稿文件、实测 preflight.json 与 result.json。不处理与图无关的纯文本写作任务。
+
+好作品：SKILL.md 第 0 节先给子任务路由表和四步流程，第 1 节给通用铁律（固定物理尺寸不 bbox tight、字体嵌入 fonttype 42、300dpi、实测不回填）；脚本三个：figlib.py（parse_spec 灵活解析 file_name/format/宽高物理尺寸/dpi/色彩模式/压缩/字体/线宽/透明/文件大小限制；apply_style；export_figure 支持 TIFF 的 L/CMYK/RGB 转换与 tiff_lzw/tiff_adobe_deflate/jpeg 压缩，PDF/EPS 嵌入字体；measure 用 PIL/pymupdf 实测像素、DPI、模式、压缩、页面尺寸、嵌入字体；preflight 逐项 required/measured/pass + all_pass；write_result 并入 case_id 与 output_contract 字段）；export_artwork.py（平台约定的 export_artwork.py <要求.json> <作图脚本.py> <输出目录>，自动找 make_figure 并兼容 0/1 参调用，另支持 --auto）；preflight.py 可独立复检。第 2–10 节每个子任务都有可执行配方（坐标轴像素标定→取曲线→data.csv→重绘；Otsu+BFS 连通域计数与 mean±SD/SEM；通道归一化拼图与 µm/px 比例尺；双轴循环图与容量保持率；XRD Bragg d 值与基线；双语图注与修复对照表；像素 diff 验证只改局部；Okabe–Ito 统一风格；FancyArrowPatch shrinkA/B 端点贴合）。
+
+好效果：本地用合成案例实测 export_artwork 全流程——make_figure() 生成图，按 mm 尺寸 + dpi + RGB + lzw 导出 TIFF，preflight 逐项 measured 来自 PIL 实测并 all_pass=true，result.json 写出 case_id/status/files/preflight/report；另验证 PDF（fonttype 42）与 EPS（BoundingBox 实测宽高）。限制：本机无 scipy，全部用 numpy 实现；PDF/EPS 的 CMYK 不做强制转换（在报告中注明）；若评测环境缺 matplotlib，则按 SKILL.md 说明降级为 PIL 绘制并在报告写限制。

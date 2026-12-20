@@ -1,0 +1,21 @@
+{
+  "status": "ok",
+  "stats": {
+    "files": 1,
+    "rows_in": 6,
+    "rows_out": 6,
+    "changes": 15,
+    "pending": 6,
+    "dup_groups": 1,
+    "conflict_groups": 1,
+    "fields": 9
+  },
+  "errors": [],
+  "uncertainties": [
+    {
+      "issue": "待确认项",
+      "count": 6,
+      "file": "pending.csv"
+    }
+  ]
+}

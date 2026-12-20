@@ -1,0 +1,7 @@
+﻿row_id,field,issue,raw,rule
+panel.csv#r4,thickness_nm,缺值,-,M001
+panel.csv#r5,bandgap_eV,无法解析为数值,abc,M003
+panel.csv#r5,pce_pct,"越界：pce_pct 不在 [0.0, 47.6]",55 %,R002
+panel.csv#r5,time_s,"越界：time_s 不在 [0.0, 10000000.0]",200000 h,R006
+"panel.csv#r3,panel.csv#r6",dedup,同键异值，判重复实验或条件差异，需人工确认，不合并,1.48; 1.52,D002
+"panel.csv#r1,panel.csv#r2",dedup,判重复记录，建议保留首行,1.55; 1.55,D001

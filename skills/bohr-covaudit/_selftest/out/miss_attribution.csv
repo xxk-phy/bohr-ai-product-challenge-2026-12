@@ -1,0 +1,4 @@
+ref_id,primary_class,term_cover,missing_terms,evidence
+R004,time_window,,,"{""ref_year"": 2003, ""windows"": [{""qid"": ""q1"", ""from"": 2015, ""to"": 2025}]}"
+R005,query_term_gap,0.0,topological insulator surface states probed arpes,"{""term_cover"": 0.0, ""missing_terms"": [""topological"", ""insulator"", ""surface"", ""states"", ""probed"", ""arpes""], ""n_queries"": 1, ""note"": ""题名关键术语未出现在任何查询串里（同义表达缺失）""}"
+R006,source_not_indexed,,,"{""needed_sources"": [""pubmed""], ""ok_sources"": [""crossref""], ""not_available"": [""pubmed""], ""note"": ""该文献的标识符只由未检索或检索失败的库索引""}"

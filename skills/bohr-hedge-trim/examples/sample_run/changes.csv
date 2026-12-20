@@ -1,0 +1,6 @@
+﻿file,sentence_id,rule,type,removed_text,before,after,note
+manuscript.md,S006,H101,无据疑虑,可能表明,这一结果可能表明该机制具有普适性。,这一结果表明该机制具有普适性。,无证据时删除推测性动词
+manuscript.md,S009,H104,无据疑虑,在一定程度上,在一定程度上，该结论仍需更多研究验证。,该结论仍需更多研究验证。,空泛程度限定
+manuscript.md,S012,H109,空泛退让,众所周知,众所周知，钙钛矿材料的环境稳定性较差。,钙钛矿材料的环境稳定性较差。,无引用支撑的诉诸常识
+manuscript.md,S021,H301,英文,It is widely believed that,It is widely believed that the effect may suggest a general mechanism to some extent.,The effect may suggest a general mechanism to some extent.,英文冗余前缀，可删
+manuscript.md,S024,H108,空泛退让,值得注意的是,值得注意的是，对照组脱落率为 8.3%。,对照组脱落率为 8.3%。,冗余提示语

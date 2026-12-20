@@ -1,0 +1,193 @@
+{
+  "case_id": "cov_demo_001",
+  "status": "partial",
+  "coverage": {
+    "denominator": {
+      "definition": "参考集冻结后的条目数（不用检索结果反推）",
+      "n_ref_frozen": 6,
+      "n_ref_raw": 6,
+      "n_duplicates_removed": 0,
+      "version": "ccc94047f847"
+    },
+    "numerator": {
+      "n_hit": 3,
+      "n_hit_by_rule": {
+        "doi_exact": 1,
+        "title_fuzzy": 1,
+        "pmid_exact": 1
+      }
+    },
+    "coverage": 0.5,
+    "miss_rate": 0.5,
+    "n_miss": 3,
+    "n_ambiguous": 0,
+    "ambiguous_policy": "灰区不计入命中，单独列出由人工裁决",
+    "by_class": [
+      {
+        "class": "time_window",
+        "n": 1
+      },
+      {
+        "class": "source_not_indexed",
+        "n": 1
+      },
+      {
+        "class": "query_term_gap",
+        "n": 1
+      }
+    ]
+  },
+  "hits": [
+    {
+      "ref_id": "R001",
+      "rid": "rec-0001",
+      "source": "crossref",
+      "rule": "doi_exact",
+      "title_sim": 1.0,
+      "doi": "10.1103/PhysRevA.101.012345",
+      "title": "Quantum Fisher information flow in open quantum systems"
+    },
+    {
+      "ref_id": "R002",
+      "rid": "rec-0001",
+      "source": "crossref",
+      "rule": "title_fuzzy",
+      "title_sim": 1.0,
+      "doi": "10.1103/PhysRevA.102.012345",
+      "title": "Quantum Fisher Information Flow in Open Quantum Systems"
+    },
+    {
+      "ref_id": "R003",
+      "rid": "rec-0003",
+      "source": "crossref",
+      "rule": "pmid_exact",
+      "title_sim": 1.0,
+      "doi": "",
+      "title": "Non-Markovian quantum metrology with Fisher information"
+    }
+  ],
+  "misses": [
+    {
+      "ref_id": "R004",
+      "title": "Early decoherence models in quantum optics",
+      "year": 2003,
+      "doi": "10.1007/BF00012345",
+      "primary_class": "time_window",
+      "evidence": {
+        "ref_year": 2003,
+        "windows": [
+          {
+            "qid": "q1",
+            "from": 2015,
+            "to": 2025
+          }
+        ]
+      }
+    },
+    {
+      "ref_id": "R005",
+      "title": "Topological insulator surface states probed by ARPES",
+      "year": 2018,
+      "doi": "10.1103/PhysRevB.90.205101",
+      "primary_class": "query_term_gap",
+      "evidence": {
+        "term_cover": 0.0,
+        "missing_terms": [
+          "topological",
+          "insulator",
+          "surface",
+          "states",
+          "probed",
+          "arpes"
+        ],
+        "n_queries": 1,
+        "note": "题名关键术语未出现在任何查询串里（同义表达缺失）"
+      }
+    },
+    {
+      "ref_id": "R006",
+      "title": "Quantum Fisher information in trapped ions",
+      "year": 2021,
+      "doi": "",
+      "primary_class": "source_not_indexed",
+      "evidence": {
+        "needed_sources": [
+          "pubmed"
+        ],
+        "ok_sources": [
+          "crossref"
+        ],
+        "not_available": [
+          "pubmed"
+        ],
+        "note": "该文献的标识符只由未检索或检索失败的库索引"
+      }
+    }
+  ],
+  "ambiguous": [],
+  "supplement": {
+    "rounds": [
+      {
+        "round": 1,
+        "qid": "supp-r1",
+        "query_string": "quantum fisher information flow open quantum systems decoherence metrology arpes early insulator ions models optics",
+        "added_terms": [
+          "arpes",
+          "early",
+          "insulator",
+          "ions",
+          "models",
+          "optics"
+        ],
+        "sources": "same_as_case",
+        "note": "在案例给定语料上重跑；语料外的新文献必须回到数据源层，不能靠改写检索式伪造",
+        "recovered": [],
+        "n_recovered": 0,
+        "marginal_gain": 0.0,
+        "still_missed": [
+          "R004",
+          "R005",
+          "R006"
+        ],
+        "verdict": "stop"
+      }
+    ],
+    "n_rounds": 1,
+    "total_recovered": 0,
+    "needs_new_source": [
+      "R004",
+      "R005",
+      "R006"
+    ],
+    "note": "补检只能回收语料内因阈值/排名漏掉的文献；needs_new_source 里的是语料本身没有的，必须回数据源补库或补时间窗，改写检索式解决不了"
+  },
+  "sources": {
+    "status": {
+      "crossref": "ok"
+    },
+    "n_records_in_corpus": 4,
+    "note": "分母与来源无关；来源只影响分子能不能被检到"
+  },
+  "uncertainty": {
+    "coverage_ci": null,
+    "note": "参考集是「已知集」，覆盖率只回答「参考集里检到了多少」，不回答「领域内还有多少没被收录」；样本量小时不报置信区间，避免给出假精度"
+  },
+  "method": {
+    "hit_rules": [
+      "doi_exact",
+      "pmid/pmcid_exact",
+      "title_fuzzy(≥0.92, |Δyear|≤1, 作者重叠≥0.34)"
+    ],
+    "gray_zone": "0.82–0.92 进 ambiguous，不计命中",
+    "attribution_order": [
+      "time_window",
+      "source_not_indexed",
+      "identifier_anomaly",
+      "query_term_gap",
+      "field_scope",
+      "residual"
+    ]
+  },
+  "is_demo_run": true,
+  "demo_note": "本次运行使用随包示例 examples/case_cov.json，仅验证流程，不是赛事正式案例的输出"
+}

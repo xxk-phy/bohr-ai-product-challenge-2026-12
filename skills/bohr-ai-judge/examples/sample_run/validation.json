@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": {
+    "every_candidate_has_decision": true,
+    "every_decision_has_basis": true,
+    "every_decision_has_direction": true,
+    "binary_only": true,
+    "no_rewrite_in_output": true,
+    "counts_consistent": true,
+    "passed": true
+  }
+}

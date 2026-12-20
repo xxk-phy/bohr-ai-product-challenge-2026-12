@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": {
+    "every_block_has_locator": true,
+    "block_count_matches": true,
+    "no_empty_text": true,
+    "structure_md_nonempty": true,
+    "tables_reported": true,
+    "passed": true
+  }
+}

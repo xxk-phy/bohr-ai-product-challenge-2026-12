@@ -1,0 +1,7 @@
+sample, Band Gap, PCE, Annealing Temperature, Thickness, Duration, Condition, Reference
+MAPbI3, 1.55 eV, 21.4 %, 100 C, 500 nm, 30 min, spin 3000 rpm, PaperA
+CH3NH3PbI3, 1550 meV, 0.214 fraction, 373 K, 0.5 um, 1800 s, spin 3000 rpm, PaperB
+FAPbI3, 1.48, 25.1%, 150 °C, 1.2 μm, 1 h, spin 2000 rpm, PaperC
+FAPbI3, 1.47, 12.6, 150 C, -, 60, unknown, PaperD
+Unknown, abc, 55 %, -50 C, 2 mm, 200000 h, ?, PaperE
+FAPbI3, 1.52 eV, 18.0 %, 150 C, 1.2 um, 1 h, spin 2000 rpm, PaperF

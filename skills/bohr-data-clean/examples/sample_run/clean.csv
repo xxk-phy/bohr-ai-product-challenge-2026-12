@@ -1,0 +1,7 @@
+﻿row_id,source,material_raw,material_norm,bandgap_eV_raw,bandgap_eV,pce_pct_raw,pce_pct,temperature_K_raw,temperature_K,thickness_nm_raw,thickness_nm,time_s_raw,time_s,condition_raw,condition,source_raw
+panel.csv#r1,PaperA,MAPbI3,MAPbI3,1.55 eV,1.55,21.4 %,21.4,100 C,373.15,500 nm,500.0,30 min,1800.0,spin 3000 rpm,spin 3000 rpm,PaperA
+panel.csv#r2,PaperB,CH3NH3PbI3,MAPbI3,1550 meV,1.55,0.214 fraction,21.4,373 K,373.0,0.5 um,500.0,1800 s,1800.0,spin 3000 rpm,spin 3000 rpm,PaperB
+panel.csv#r3,PaperC,FAPbI3,FAPbI3,1.48,1.48,25.1%,25.1,150 °C,423.15,1.2 μm,1200.0,1 h,3600.0,spin 2000 rpm,spin 2000 rpm,PaperC
+panel.csv#r4,PaperD,FAPbI3,FAPbI3,1.47,1.47,12.6,12.6,150 C,423.15,-,,60,60.0,unknown,unknown,PaperD
+panel.csv#r5,PaperE,Unknown,Unknown,abc,,55 %,55.0,-50 C,223.15,2 mm,2000000.0,200000 h,720000000.0,?,?,PaperE
+panel.csv#r6,PaperF,FAPbI3,FAPbI3,1.52 eV,1.52,18.0 %,18.0,150 C,423.15,1.2 um,1200.0,1 h,3600.0,spin 2000 rpm,spin 2000 rpm,PaperF

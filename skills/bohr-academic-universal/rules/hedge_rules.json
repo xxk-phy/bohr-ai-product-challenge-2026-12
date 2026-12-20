@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "note": "短语级规则。命中 H 类仅代表候选，必须再过 KEEP 闸门；KEEP 命中即不删，避免误伤真实限制。",
+  "hedge_patterns": [
+    {"id": "H101", "type": "无据疑虑", "pattern": "可能(会)?(表明|说明|是由于|与.{0,6}有关)", "replace": "$2", "note": "无证据时删除推测性动词"},
+    {"id": "H102", "type": "无据疑虑", "pattern": "或许|也许|大概|恐怕", "replace": "", "note": "口语化不确定副词"},
+    {"id": "H103", "type": "无据疑虑", "pattern": "似乎|看起来|貌似", "replace": "", "note": "观感判断"},
+    {"id": "H104", "type": "无据疑虑", "pattern": "在一定程度上|在某种程度上|就某种意义而言", "replace": "", "note": "空泛程度限定"},
+    {"id": "H105", "type": "空泛退让", "pattern": "有待(进一步|后续)(研究|验证|证实|探索)", "replace": "", "note": "无具体计划的推诿"},
+    {"id": "H106", "type": "空泛退让", "pattern": "(仍|尚)需(要)?(更多|进一步)(的)?(研究|实验|验证)", "replace": "", "note": "同上"},
+    {"id": "H107", "type": "空泛退让", "pattern": "不能(完全)?排除|不排除", "replace": "", "note": "无据排除式怀疑"},
+    {"id": "H108", "type": "空泛退让", "pattern": "值得注意的?是|需要指出的是|必须强调的是", "replace": "", "note": "冗余提示语"},
+    {"id": "H109", "type": "空泛退让", "pattern": "众所周知|不言而喻|显然", "replace": "", "note": "无引用支撑的诉诸常识"},
+    {"id": "H110", "type": "空泛退让", "pattern": "可以说|应当说|应该说", "replace": "", "note": "冗余插入语"},
+    {"id": "H111", "type": "无据疑虑", "pattern": "有望|或将|可能会成为", "replace": "", "note": "无据展望"},
+    {"id": "H112", "type": "空泛退让", "pattern": "在.{0,8}方面(仍)?存在(一定)?(的)?(不足|局限|差距)", "replace": "", "note": "未指明的泛化局限"},
+    {"id": "H201", "type": "先立后否", "pattern": "(完全|必然|一定|无一例外地?|均)(可以|能够|会)", "replace": "", "note": "绝对化主张，需降级为具体范围"},
+    {"id": "H202", "type": "冗余双否", "pattern": "并非不可能|不无可能|不能说没有", "replace": "", "note": "双否绕弯"},
+    {"id": "H301", "type": "英文", "pattern": "\\b(it is (widely )?(believed|known|thought) that|it should be noted that|arguably|to some extent|to a certain extent)\\b", "replace": "", "note": "英文冗余前缀，可删"}
+  ],
+  "keep_markers": {
+    "design": ["随机", "对照", "盲法", "双盲", "非随机", "回顾性", "前瞻性", "单中心", "多中心", "队列", "横断面", "randomi[sz]ed", "blinded", "retrospective", "prospective", "cohort", "single[- ]centre", "single[- ]center"],
+    "statistics": ["95%\\s*CI", "置信区间", "p\\s*[<=>]", "n\\s*=\\s*\\d+", "样本量", "效应量", "标准差", "SD", "SEM", "显著性", "significant"],
+    "negative": ["阴性", "无显著差异", "未观察到", "不显著", "未见", "no significant", "did not", "negative result"],
+    "limitation": ["局限", "限制", "仅", "只", "限于", "无法", "不能", "外推", "体外", "动物模型", "细胞系", "离体", "ex vivo", "in vitro", "in vivo", "limitation", "restricted to"],
+    "number": ["\\d+(\\.\\d+)?\\s*%", "\\d+(\\.\\d+)?\\s*(mg|ml|kg|mmol|μm|nm|°C|K|h|min|s)\\b"],
+    "hedge_verb": ["may (potentially )?suggest", "could possibly", "might indicate", "may indicate"]
+  },
+  "sentence_protect_all": ["摘要", "Abstract"],
+  "note2": "KEEP 命中 → 该句不删（若仅有 H 短语且无任何 KEEP，才进入最小编辑）；H 短语删除后若句子不完整（<6 字或只剩连接词），改为整句保留并进待确认。"
+}

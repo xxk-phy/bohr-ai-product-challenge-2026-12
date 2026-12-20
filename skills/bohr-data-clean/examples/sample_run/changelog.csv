@@ -1,0 +1,16 @@
+﻿row_id,field,raw_value,old,unit_from,unit_to,new,rule,formula
+panel.csv#r1,temperature_K,100 C,100.0,C,K,373.15,U003,value_K = value_C + 273.15
+panel.csv#r1,time_s,30 min,30.0,min,s,1800.0,U013,value_s = value_min * 60
+panel.csv#r2,bandgap_eV,1550 meV,1550.0,meV,eV,1.55,U001,value_eV = value_meV * 0.001
+panel.csv#r2,pce_pct,0.214 fraction,0.214,fraction,%,21.4,U016,value_pct = value_fraction * 100
+panel.csv#r2,thickness_nm,0.5 um,0.5,um,nm,500.0,U010,value_nm = value_um * 1000
+panel.csv#r3,temperature_K,150 °C,150.0,°C,K,423.15,U004,value_K = value_C + 273.15
+panel.csv#r3,thickness_nm,1.2 μm,1.2,μm,nm,1200.0,U011,value_nm = value_um * 1000
+panel.csv#r3,time_s,1 h,1.0,h,s,3600.0,U014,value_s = value_h * 3600
+panel.csv#r4,temperature_K,150 C,150.0,C,K,423.15,U003,value_K = value_C + 273.15
+panel.csv#r5,temperature_K,-50 C,-50.0,C,K,223.14999999999998,U003,value_K = value_C + 273.15
+panel.csv#r5,thickness_nm,2 mm,2.0,mm,nm,2000000.0,U012,value_nm = value_mm * 1e6
+panel.csv#r5,time_s,200000 h,200000.0,h,s,720000000.0,U014,value_s = value_h * 3600
+panel.csv#r6,temperature_K,150 C,150.0,C,K,423.15,U003,value_K = value_C + 273.15
+panel.csv#r6,thickness_nm,1.2 um,1.2,um,nm,1200.0,U010,value_nm = value_um * 1000
+panel.csv#r6,time_s,1 h,1.0,h,s,3600.0,U014,value_s = value_h * 3600

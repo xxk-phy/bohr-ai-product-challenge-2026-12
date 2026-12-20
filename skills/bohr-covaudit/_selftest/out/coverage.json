@@ -1,0 +1,36 @@
+{
+  "denominator": {
+    "definition": "参考集冻结后的条目数（不用检索结果反推）",
+    "n_ref_frozen": 6,
+    "n_ref_raw": 6,
+    "n_duplicates_removed": 0,
+    "version": "ccc94047f847"
+  },
+  "numerator": {
+    "n_hit": 3,
+    "n_hit_by_rule": {
+      "doi_exact": 1,
+      "title_fuzzy": 1,
+      "pmid_exact": 1
+    }
+  },
+  "coverage": 0.5,
+  "miss_rate": 0.5,
+  "n_miss": 3,
+  "n_ambiguous": 0,
+  "ambiguous_policy": "灰区不计入命中，单独列出由人工裁决",
+  "by_class": [
+    {
+      "class": "time_window",
+      "n": 1
+    },
+    {
+      "class": "source_not_indexed",
+      "n": 1
+    },
+    {
+      "class": "query_term_gap",
+      "n": 1
+    }
+  ]
+}

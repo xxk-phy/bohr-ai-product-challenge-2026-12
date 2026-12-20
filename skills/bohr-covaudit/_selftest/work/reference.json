@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "n_raw": 6,
+    "n_frozen": 6,
+    "n_duplicates_removed": 0,
+    "version": "ccc94047f847",
+    "declared_unavailable": []
+  },
+  "items": [
+    {
+      "ref_id": "R001",
+      "doi": "10.1103/PhysRevA.101.012345",
+      "pmid": "",
+      "pmcid": "",
+      "arxiv_id": "",
+      "title": "Quantum Fisher information flow in open quantum systems",
+      "year": 2020,
+      "authors": [],
+      "reason_included": "直接给出 QFI 流的定义与判据",
+      "status_declared": "",
+      "raw": {
+        "ref_id": "R001",
+        "doi": "10.1103/PhysRevA.101.012345",
+        "title": "Quantum Fisher information flow in open quantum systems",
+        "year": 2020,
+        "reason_included": "直接给出 QFI 流的定义与判据"
+      },
+      "duplicates": []
+    },
+    {
+      "ref_id": "R002",
+      "doi": "10.1103/PhysRevA.102.012345",
+      "pmid": "",
+      "pmcid": "",
+      "arxiv_id": "",
+      "title": "Quantum Fisher Information Flow in Open Quantum Systems",
+      "year": 2020,
+      "authors": [
+        {
+          "family": "Liu"
+        },
+        {
+          "family": "Wang"
+        }
+      ],
+      "reason_included": "同题不同库收录，用于检验模糊匹配",
+      "status_declared": "",
+      "raw": {
+        "ref_id": "R002",
+        "doi": "10.1103/PhysRevA.102.012345",
+        "title": "Quantum Fisher Information Flow in Open Quantum Systems",
+        "year": 2020,
+        "authors": [
+          {
+            "family": "Liu"
+          },
+          {
+            "family": "Wang"
+          }
+        ],
+        "reason_included": "同题不同库收录，用于检验模糊匹配"
+      },
+      "duplicates": []
+    },
+    {
+      "ref_id": "R003",
+      "doi": "",
+      "pmid": "31234567",
+      "pmcid": "",
+      "arxiv_id": "",
+      "title": "Non-Markovian quantum metrology with Fisher information",
+      "year": 2019,
+      "authors": [],
+      "reason_included": "非马尔可夫情形下的计量学证据",
+      "status_declared": "",
+      "raw": {
+        "ref_id": "R003",
+        "pmid": "31234567",
+        "title": "Non-Markovian quantum metrology with Fisher information",
+        "year": 2019,
+        "reason_included": "非马尔可夫情形下的计量学证据"
+      },
+      "duplicates": []
+    },
+    {
+      "ref_id": "R004",
+      "doi": "10.1007/BF00012345",
+      "pmid": "",
+      "pmcid": "",
+      "arxiv_id": "",
+      "title": "Early decoherence models in quantum optics",
+      "year": 2003,
+      "authors": [],
+      "reason_included": "历史模型，用于检验时间窗影响",
+      "status_declared": "",
+      "raw": {
+        "ref_id": "R004",
+        "doi": "10.1007/BF00012345",
+        "title": "Early decoherence models in quantum optics",
+        "year": 2003,
+        "reason_included": "历史模型，用于检验时间窗影响"
+      },
+      "duplicates": []
+    },
+    {
+      "ref_id": "R005",
+      "doi": "10.1103/PhysRevB.90.205101",
+      "pmid": "",
+      "pmcid": "",
+      "arxiv_id": "",
+      "title": "Topological insulator surface states probed by ARPES",
+      "year": 2018,
+      "authors": [],
+      "reason_included": "参考集里混入的相邻主题，用于检验关键词覆盖",
+      "status_declared": "",
+      "raw": {
+        "ref_id": "R005",
+        "doi": "10.1103/PhysRevB.90.205101",
+        "title": "Topological insulator surface states probed by ARPES",
+        "year": 2018,
+        "reason_included": "参考集里混入的相邻主题，用于检验关键词覆盖"
+      },
+      "duplicates": []
+    },
+    {
+      "ref_id": "R006",
+      "doi": "",
+      "pmid": "12345678",
+      "pmcid": "",
+      "arxiv_id": "",
+      "title": "Quantum Fisher information in trapped ions",
+      "year": 2021,
+      "authors": [],
+      "reason_included": "只有 PubMed 收录，用于检验来源缺失",
+      "status_declared": "",
+      "raw": {
+        "ref_id": "R006",
+        "pmid": "12345678",
+        "title": "Quantum Fisher information in trapped ions",
+        "year": 2021,
+        "reason_included": "只有 PubMed 收录，用于检验来源缺失"
+      },
+      "duplicates": []
+    }
+  ]
+}

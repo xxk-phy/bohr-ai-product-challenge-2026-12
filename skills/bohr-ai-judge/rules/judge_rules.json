@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "note": "候选锚点语境判别：先看是否承担定义/方法顺序/证据限定/结论边界（保护），再看是否只是形式痕迹（可改）。形式命中≠应修改。",
+  "protect_markers": [
+    {"id": "P101", "category": "定义", "pattern": "(本文|本研究中|此处|这里)?(所)?(称|定义|指的是|定义为|即)|is defined as|refers to", "function": "术语定义", "direction": "保留：定义句改变会破坏术语一致性"},
+    {"id": "P102", "category": "方法顺序", "pattern": "^(首先|其次|再次|然后|最后|第一|第二|第三|步骤\\s*\\d)|first(ly)?,|second(ly)?,|finally,", "function": "方法或分析顺序", "direction": "保留：顺序编号承载流程信息，删除会造成步骤缺失"},
+    {"id": "P103", "category": "证据限定", "pattern": "(n\\s*=\\s*\\d+|p\\s*[<=>]|95%\\s*CI|置信区间|标准差|样本量|仅|只|限于|在(?!任何|所有|各种|一切).{0,10}条件下|at\\s+n\\s*=)", "function": "证据限定", "direction": "保留：限定条件决定结论适用范围"},
+    {"id": "P104", "category": "结论边界", "pattern": "(不适用|不能外推|外推需|限于|局限于|尚不能|无法推广|generaliz|not applicable|limited to)", "function": "结论边界", "direction": "保留：边界声明是科学诚实的一部分"},
+    {"id": "P105", "category": "引用", "pattern": "(\\[\\d+\\]|et al\\.|等\\(\\d{4}\\)|（\\d{4}）)", "function": "文献引用", "direction": "保留：引用锚点不可删改"},
+    {"id": "P106", "category": "阴性结果", "pattern": "(未(能)?观察到|无显著差异|不显著|阴性|未检出|no significant|did not (show|differ))", "function": "阴性结果", "direction": "保留：阴性结果是事实陈述，不是防御性表达"}
+  ],
+  "modify_markers": [
+    {"id": "M101", "category": "强调语", "pattern": "(值得注意的是|需要指出的是|必须强调的是|不难发现|显而易见|毋庸置疑|诚然|众所周知|可以说)", "function": "空洞强调", "direction": "可删或改为直陈，句意不受影响"},
+    {"id": "M102", "category": "空泛比较", "pattern": "(显著优于|明显优于|大幅提升|远高于|更具优势|效果更好)(?!.{0,6}\\d)", "function": "无数据的比较", "direction": "补具体数值与对比对象，或降级为定性表述"},
+    {"id": "M103", "category": "绝对化", "pattern": "(所有|任何|完全|必然|一定|无一例外|totally|always|never)", "function": "超出证据范围的绝对主张", "direction": "限定到本研究观察到的范围"},
+    {"id": "M104", "category": "机械三段", "pattern": "(不仅.{0,30}而且.{0,30}更|既.{0,20}又.{0,20}还)", "function": "排比式堆叠", "direction": "拆为具体条目，避免形式整齐掩盖内容空洞"},
+    {"id": "M105", "category": "冗余总结", "pattern": "^(综上所述|总而言之|总的来说|in conclusion|to sum up)", "function": "无新信息的收尾", "direction": "若后文无新增信息则删，否则改为本节结论句"},
+    {"id": "M106", "category": "填充连接", "pattern": "(此外|与此同时|另一方面|值得一提的是|需要注意的是)", "function": "衔接词堆积", "direction": "保留一处即可，多处删除以免段落节奏机械"}
+  ],
+  "decision_policy": {
+    "protect_wins": true,
+    "note": "同一候选同时命中保护与可改时，判应保留（保护优先）；仅命中可改才判应修改；两者都不中判应保留并在依据里写明保守理由。"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "n_checks": 10,
+  "failed": [],
+  "checks": [
+    {
+      "name": "分母来自参考集",
+      "ok": true,
+      "detail": "6 vs 6"
+    },
+    {
+      "name": "覆盖率可复算",
+      "ok": true,
+      "detail": "0.5 vs 0.5"
+    },
+    {
+      "name": "覆盖率不超过 1",
+      "ok": true,
+      "detail": "0.5"
+    },
+    {
+      "name": "每条命中都有语料记录号",
+      "ok": true,
+      "detail": "3 条"
+    },
+    {
+      "name": "命中的记录号存在于语料",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "每条遗漏都有归因类别",
+      "ok": true,
+      "detail": "3 条"
+    },
+    {
+      "name": "命中/遗漏的 ref_id 都来自参考集",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "没有用结果条数当分母",
+      "ok": true,
+      "detail": "参考集冻结后的条目数（不用检索结果反推）"
+    },
+    {
+      "name": "状态与遗漏一致",
+      "ok": true,
+      "detail": "status=partial n_miss=3"
+    },
+    {
+      "name": "同一条参考集文献只出现一次",
+      "ok": true,
+      "detail": "6 条 / 6 唯一"
+    }
+  ]
+}

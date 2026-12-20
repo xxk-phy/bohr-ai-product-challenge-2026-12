@@ -1,0 +1,268 @@
+{
+ "pages": [
+  {
+   "page": 1,
+   "width": 595.0,
+   "height": 842.0,
+   "n_cols": 2,
+   "blocks": [
+    {
+     "text": "Synthetic Two-Column Article",
+     "bbox": [
+      40.0,
+      52.79999923706055,
+      249.82398986816406,
+      74.78399658203125
+     ],
+     "size": 16.0,
+     "bold": false,
+     "page": 1,
+     "block": 1,
+     "col": 0,
+     "kind": "title",
+     "order": 0
+    },
+    {
+     "text": "A. Author, B. Author",
+     "bbox": [
+      40.0,
+      80.32499694824219,
+      120.04598236083984,
+      92.69100189208984
+     ],
+     "size": 9.0,
+     "bold": false,
+     "page": 1,
+     "block": 2,
+     "col": 0,
+     "kind": "paragraph",
+     "order": 1
+    },
+    {
+     "text": "1 Introduction",
+     "bbox": [
+      40.0,
+      108.17500305175781,
+      106.64898681640625,
+      123.28900146484375
+     ],
+     "size": 11.0,
+     "bold": false,
+     "page": 1,
+     "block": 4,
+     "col": 0,
+     "kind": "heading",
+     "order": 2
+    },
+    {
+     "text": "Wide-bandgap perovskites have attracted attention for tandem photovoltaics. The bandgap tunability enables integration with silicon bottom cells and improves efficiency.",
+     "bbox": [
+      40.0,
+      125.99998474121094,
+      277.58197021484375,
+      164.95289611816406
+     ],
+     "size": 9.0,
+     "bold": false,
+     "page": 1,
+     "block": 5,
+     "col": 0,
+     "kind": "paragraph",
+     "order": 3
+    },
+    {
+     "text": "3 Results",
+     "bbox": [
+      40.0,
+      208.1750030517578,
+      85.8479995727539,
+      223.28900146484375
+     ],
+     "size": 11.0,
+     "bold": false,
+     "page": 1,
+     "block": 8,
+     "col": 0,
+     "kind": "heading",
+     "order": 4
+    },
+    {
+     "text": "The champion device reached 21.4 percent efficiency with a fill factor of 0.81. Stability tests over 500 hours retained 92 percent of initial performance.",
+     "bbox": [
+      40.0,
+      225.99998474121094,
+      279.1119384765625,
+      264.9529113769531
+     ],
+     "size": 9.0,
+     "bold": false,
+     "page": 1,
+     "block": 9,
+     "col": 0,
+     "kind": "paragraph",
+     "order": 5
+    },
+    {
+     "text": "2 Methods",
+     "bbox": [
+      310.0,
+      108.17500305175781,
+      361.3590087890625,
+      123.28900146484375
+     ],
+     "size": 11.0,
+     "bold": false,
+     "page": 1,
+     "block": 6,
+     "col": 1,
+     "kind": "heading",
+     "order": 6
+    },
+    {
+     "text": "Films were spin-coated at 3000 rpm for 30 s and annealed at 100 degrees Celsius. Characterization used XRD, SEM and steady-state photoluminescence.",
+     "bbox": [
+      310.0,
+      125.99998474121094,
+      552.6133422851562,
+      164.95289611816406
+     ],
+     "size": 9.0,
+     "bold": false,
+     "page": 1,
+     "block": 7,
+     "col": 1,
+     "kind": "paragraph",
+     "order": 7
+    }
+   ],
+   "dropped_header_footer": [
+    {
+     "text": "Journal of Synthetic Examples, Vol. 1",
+     "bbox": [
+      200.0,
+      21.399999618530273,
+      332.50396728515625,
+      32.391998291015625
+     ]
+    },
+    {
+     "text": "Page 1",
+     "bbox": [
+      40.0,
+      751.4000244140625,
+      65.35200500488281,
+      762.3920288085938
+     ]
+    }
+   ],
+   "tables": [],
+   "chars": 550
+  },
+  {
+   "page": 2,
+   "width": 595.0,
+   "height": 842.0,
+   "n_cols": 1,
+   "blocks": [
+    {
+     "text": "4 Table and References",
+     "bbox": [
+      40.0,
+      58.17499923706055,
+      157.3919677734375,
+      73.28900146484375
+     ],
+     "size": 11.0,
+     "bold": false,
+     "page": 2,
+     "block": 0,
+     "col": 0,
+     "kind": "heading",
+     "order": 0
+    },
+    {
+     "text": "[[TABLE p2t1]]",
+     "bbox": [
+      40.0,
+      93.33100128173828,
+      295.0010070800781,
+      136.0
+     ],
+     "page": 2,
+     "block": 900,
+     "size": 0,
+     "bold": false,
+     "kind": "table",
+     "col": 0,
+     "order": 1
+    },
+    {
+     "text": "References",
+     "bbox": [
+      40.0,
+      163.25,
+      91.12999725341797,
+      176.99000549316406
+     ],
+     "size": 10.0,
+     "bold": false,
+     "page": 2,
+     "block": 4,
+     "col": 0,
+     "kind": "references",
+     "order": 2
+    },
+    {
+     "text": "[1] Doe J. et al. Nature 2024, 1, 1-10.",
+     "bbox": [
+      40.0,
+      181.39999389648438,
+      171.63197326660156,
+      192.39199829101562
+     ],
+     "size": 8.0,
+     "bold": false,
+     "page": 2,
+     "block": 5,
+     "col": 0,
+     "kind": "paragraph",
+     "order": 3
+    }
+   ],
+   "dropped_header_footer": [],
+   "tables": [
+    {
+     "tid": "p2t1",
+     "page": 2,
+     "bbox": [
+      40.0,
+      93.33100128173828,
+      295.0010070800781,
+      136.0
+     ],
+     "n_rows": 3,
+     "n_cols": 3,
+     "rows": [
+      [
+       "Sample",
+       "Eg (eV)",
+       "PCE (%)"
+      ],
+      [
+       "A",
+       "1.68",
+       "19.1"
+      ],
+      [
+       "B",
+       "1.72",
+       "21.4"
+      ]
+     ]
+    }
+   ],
+   "chars": 85
+  }
+ ],
+ "no_text_pages": []
+}

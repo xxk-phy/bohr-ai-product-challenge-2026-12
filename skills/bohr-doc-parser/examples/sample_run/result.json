@@ -1,0 +1,27 @@
+{
+  "case_id": "case",
+  "files": [
+    {
+      "file": "sample.pdf",
+      "pages": 2,
+      "blocks": 12,
+      "tables": 1,
+      "sections": 6,
+      "chars": 635,
+      "n_cols_pages": [
+        2,
+        1
+      ]
+    }
+  ],
+  "status": "ok",
+  "uncertainties": [],
+  "notes": [],
+  "stats": {
+    "files": 1,
+    "pages": 2,
+    "blocks": 12,
+    "tables": 1,
+    "chars": 635
+  }
+}

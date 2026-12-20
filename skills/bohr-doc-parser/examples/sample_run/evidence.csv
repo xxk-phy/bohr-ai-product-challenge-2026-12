@@ -1,0 +1,13 @@
+﻿file,page,block,order,col,kind,bbox,text
+sample.pdf,1,1,0,0,title,"[40.0, 52.79999923706055, 249.82398986816406, 74.78399658203125]",Synthetic Two-Column Article
+sample.pdf,1,2,1,0,paragraph,"[40.0, 80.32499694824219, 120.04598236083984, 92.69100189208984]","A. Author, B. Author"
+sample.pdf,1,4,2,0,heading,"[40.0, 108.17500305175781, 106.64898681640625, 123.28900146484375]",1 Introduction
+sample.pdf,1,5,3,0,paragraph,"[40.0, 125.99998474121094, 277.58197021484375, 164.95289611816406]",Wide-bandgap perovskites have attracted attention for tandem photovoltaics. The bandgap tunability enables integration with silicon bottom cells and improves efficiency.
+sample.pdf,1,8,4,0,heading,"[40.0, 208.1750030517578, 85.8479995727539, 223.28900146484375]",3 Results
+sample.pdf,1,9,5,0,paragraph,"[40.0, 225.99998474121094, 279.1119384765625, 264.9529113769531]",The champion device reached 21.4 percent efficiency with a fill factor of 0.81. Stability tests over 500 hours retained 92 percent of initial performance.
+sample.pdf,1,6,6,1,heading,"[310.0, 108.17500305175781, 361.3590087890625, 123.28900146484375]",2 Methods
+sample.pdf,1,7,7,1,paragraph,"[310.0, 125.99998474121094, 552.6133422851562, 164.95289611816406]","Films were spin-coated at 3000 rpm for 30 s and annealed at 100 degrees Celsius. Characterization used XRD, SEM and steady-state photoluminescence."
+sample.pdf,2,0,0,0,heading,"[40.0, 58.17499923706055, 157.3919677734375, 73.28900146484375]",4 Table and References
+sample.pdf,2,900,1,0,table,"[40.0, 93.33100128173828, 295.0010070800781, 136.0]",| Sample | Eg (eV) | PCE (%) | |---|---|---| | A | 1.68 | 19.1 | | B | 1.72 | 21.4 |
+sample.pdf,2,4,2,0,references,"[40.0, 163.25, 91.12999725341797, 176.99000549316406]",References
+sample.pdf,2,5,3,0,paragraph,"[40.0, 181.39999389648438, 171.63197326660156, 192.39199829101562]","[1] Doe J. et al. Nature 2024, 1, 1-10."

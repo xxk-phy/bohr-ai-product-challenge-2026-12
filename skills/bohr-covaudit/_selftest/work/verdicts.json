@@ -1,0 +1,294 @@
+[
+  {
+    "ref_id": "R001",
+    "title": "Quantum Fisher information flow in open quantum systems",
+    "year": 2020,
+    "doi": "10.1103/PhysRevA.101.012345",
+    "status": "hit",
+    "best": {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.101.012345",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information flow in open quantum systems",
+      "year": 2020,
+      "authors": [
+        {
+          "family": "Liu"
+        },
+        {
+          "family": "Wang"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.101.012345",
+        "title": [
+          "Quantum Fisher information flow in open quantum systems"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2020
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Liu"
+          },
+          {
+            "family": "Wang"
+          }
+        ],
+        "container-title": [
+          "Physical Review A"
+        ]
+      },
+      "rid": "rec-0001"
+    },
+    "score": 1.0,
+    "rule": "doi_exact",
+    "candidates": [
+      "rec-0001"
+    ]
+  },
+  {
+    "ref_id": "R002",
+    "title": "Quantum Fisher Information Flow in Open Quantum Systems",
+    "year": 2020,
+    "doi": "10.1103/PhysRevA.102.012345",
+    "status": "hit",
+    "best": {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.101.012345",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information flow in open quantum systems",
+      "year": 2020,
+      "authors": [
+        {
+          "family": "Liu"
+        },
+        {
+          "family": "Wang"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.101.012345",
+        "title": [
+          "Quantum Fisher information flow in open quantum systems"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2020
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Liu"
+          },
+          {
+            "family": "Wang"
+          }
+        ],
+        "container-title": [
+          "Physical Review A"
+        ]
+      },
+      "rid": "rec-0001"
+    },
+    "score": 1.0,
+    "rule": "title_fuzzy",
+    "candidates": [
+      "rec-0001"
+    ]
+  },
+  {
+    "ref_id": "R003",
+    "title": "Non-Markovian quantum metrology with Fisher information",
+    "year": 2019,
+    "doi": "",
+    "status": "hit",
+    "best": {
+      "source": "crossref",
+      "doi": "",
+      "pmid": "31234567",
+      "pmcid": "",
+      "title": "Non-Markovian quantum metrology with Fisher information",
+      "year": 2019,
+      "authors": [
+        {
+          "family": "Zhao"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "",
+        "PMID": "31234567",
+        "title": [
+          "Non-Markovian quantum metrology with Fisher information"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2019
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Zhao"
+          }
+        ]
+      },
+      "rid": "rec-0003"
+    },
+    "score": 1.0,
+    "rule": "pmid_exact",
+    "candidates": [
+      "rec-0003"
+    ]
+  },
+  {
+    "ref_id": "R004",
+    "title": "Early decoherence models in quantum optics",
+    "year": 2003,
+    "doi": "10.1007/BF00012345",
+    "status": "miss",
+    "best": {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.101.012345",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information flow in open quantum systems",
+      "year": 2020,
+      "authors": [
+        {
+          "family": "Liu"
+        },
+        {
+          "family": "Wang"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.101.012345",
+        "title": [
+          "Quantum Fisher information flow in open quantum systems"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2020
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Liu"
+          },
+          {
+            "family": "Wang"
+          }
+        ],
+        "container-title": [
+          "Physical Review A"
+        ]
+      },
+      "rid": "rec-0001"
+    },
+    "score": 0.2605,
+    "rule": "no_match",
+    "candidates": []
+  },
+  {
+    "ref_id": "R005",
+    "title": "Topological insulator surface states probed by ARPES",
+    "year": 2018,
+    "doi": "10.1103/PhysRevB.90.205101",
+    "status": "miss",
+    "best": {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.99.032111",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information in dissipative spin chains",
+      "year": 2018,
+      "authors": [
+        {
+          "family": "Chen"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.99.032111",
+        "title": [
+          "Quantum Fisher information in dissipative spin chains"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2018
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Chen"
+          }
+        ]
+      },
+      "rid": "rec-0004"
+    },
+    "score": 0.1676,
+    "rule": "no_match",
+    "candidates": []
+  },
+  {
+    "ref_id": "R006",
+    "title": "Quantum Fisher information in trapped ions",
+    "year": 2021,
+    "doi": "",
+    "status": "miss",
+    "best": {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.99.032111",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information in dissipative spin chains",
+      "year": 2018,
+      "authors": [
+        {
+          "family": "Chen"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.99.032111",
+        "title": [
+          "Quantum Fisher information in dissipative spin chains"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2018
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Chen"
+          }
+        ]
+      },
+      "rid": "rec-0004"
+    },
+    "score": 0.574,
+    "rule": "no_match",
+    "candidates": []
+  }
+]

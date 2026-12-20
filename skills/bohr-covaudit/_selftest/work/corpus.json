@@ -1,0 +1,159 @@
+{
+  "n": 4,
+  "source_status": {
+    "crossref": "ok"
+  },
+  "records": [
+    {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.101.012345",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information flow in open quantum systems",
+      "year": 2020,
+      "authors": [
+        {
+          "family": "Liu"
+        },
+        {
+          "family": "Wang"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.101.012345",
+        "title": [
+          "Quantum Fisher information flow in open quantum systems"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2020
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Liu"
+          },
+          {
+            "family": "Wang"
+          }
+        ],
+        "container-title": [
+          "Physical Review A"
+        ]
+      },
+      "rid": "rec-0001"
+    },
+    {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.103.012345",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information flow in open quantum systems",
+      "year": 2021,
+      "authors": [
+        {
+          "family": "Liu"
+        },
+        {
+          "family": "Wang"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.103.012345",
+        "title": [
+          "Quantum Fisher information flow in open quantum systems"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2021
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Liu"
+          },
+          {
+            "family": "Wang"
+          }
+        ],
+        "container-title": [
+          "Physical Review A"
+        ]
+      },
+      "rid": "rec-0002"
+    },
+    {
+      "source": "crossref",
+      "doi": "",
+      "pmid": "31234567",
+      "pmcid": "",
+      "title": "Non-Markovian quantum metrology with Fisher information",
+      "year": 2019,
+      "authors": [
+        {
+          "family": "Zhao"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "",
+        "PMID": "31234567",
+        "title": [
+          "Non-Markovian quantum metrology with Fisher information"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2019
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Zhao"
+          }
+        ]
+      },
+      "rid": "rec-0003"
+    },
+    {
+      "source": "crossref",
+      "doi": "10.1103/PhysRevA.99.032111",
+      "pmid": "",
+      "pmcid": "",
+      "title": "Quantum Fisher information in dissipative spin chains",
+      "year": 2018,
+      "authors": [
+        {
+          "family": "Chen"
+        }
+      ],
+      "abstract": "",
+      "raw": {
+        "DOI": "10.1103/PhysRevA.99.032111",
+        "title": [
+          "Quantum Fisher information in dissipative spin chains"
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2018
+            ]
+          ]
+        },
+        "author": [
+          {
+            "family": "Chen"
+          }
+        ]
+      },
+      "rid": "rec-0004"
+    }
+  ]
+}

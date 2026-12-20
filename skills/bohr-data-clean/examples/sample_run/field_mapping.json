@@ -1,0 +1,88 @@
+{
+  "mapping": {
+    "panel.csv": {
+      "mapping": {
+        "sample": {
+          "canonical": "material",
+          "unit": "",
+          "rule": "F007"
+        },
+        " Band Gap": {
+          "canonical": "bandgap_eV",
+          "unit": "eV",
+          "rule": "F001"
+        },
+        " PCE": {
+          "canonical": "pce_pct",
+          "unit": "%",
+          "rule": "F002"
+        },
+        " Annealing Temperature": {
+          "canonical": "temperature_K",
+          "unit": "K",
+          "rule": "F003"
+        },
+        " Thickness": {
+          "canonical": "thickness_nm",
+          "unit": "nm",
+          "rule": "F005"
+        },
+        " Duration": {
+          "canonical": "time_s",
+          "unit": "s",
+          "rule": "F006"
+        },
+        " Condition": {
+          "canonical": "condition",
+          "unit": "",
+          "rule": "F009"
+        },
+        " Reference": {
+          "canonical": "source",
+          "unit": "",
+          "rule": "F010"
+        }
+      },
+      "unmapped": [],
+      "n_rows": 6
+    }
+  },
+  "duplicates": [
+    {
+      "key": [
+        "MAPbI3",
+        "",
+        "spin 3000 rpm",
+        "bandgap_eV"
+      ],
+      "rows": [
+        "panel.csv#r1",
+        "panel.csv#r2"
+      ],
+      "values": [
+        1.55,
+        1.55
+      ],
+      "action": "判重复记录，建议保留首行"
+    }
+  ],
+  "conflicts": [
+    {
+      "key": [
+        "FAPbI3",
+        "",
+        "spin 2000 rpm",
+        "bandgap_eV"
+      ],
+      "rows": [
+        "panel.csv#r3",
+        "panel.csv#r6"
+      ],
+      "values": [
+        1.48,
+        1.52
+      ],
+      "action": "同键异值，判重复实验或条件差异，需人工确认，不合并"
+    }
+  ]
+}

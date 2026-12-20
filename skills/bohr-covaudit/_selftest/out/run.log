@@ -1,0 +1,29 @@
+[02:29:06] case = E:\腾讯应用宝文件管理\协同工作区\竞赛\玻尔AI产品挑战赛_2026-12\bohr-covaudit\examples\case_cov.json（随包示例，非正式案例）
+[02:29:06] run: C:\Users\asus\AppData\Local\Doubao\User Data\sandbox_runtime\bases\ca52cca8393ceb2a8741a52854fa7fa0\python\python.exe E:\腾讯应用宝文件管理\协同工作区\竞赛\玻尔AI产品挑战赛_2026-12\bohr-covaudit\scripts\cov_cli.py all --case E:\腾讯应用宝文件管理\协同工作区\竞赛\玻尔AI产品挑战赛_2026-12\bohr-covaudit\examples\case_cov.json --work E:\腾讯应用宝文件管理\协同工作区\竞赛\玻尔AI产品挑战赛_2026-12\bohr-covaudit\_selftest\work --out E:\腾讯应用宝文件管理\协同工作区\竞赛\玻尔AI产品挑战赛_2026-12\bohr-covaudit\_selftest\out
+[02:29:06] exit=0
+[02:29:06] stdout_tail:
+{
+  "coverage": 0.5,
+  "n_ref": 6,
+  "n_hit": 3,
+  "n_miss": 3,
+  "by_class": [
+    {
+      "class": "time_window",
+      "n": 1
+    },
+    {
+      "class": "source_not_indexed",
+      "n": 1
+    },
+    {
+      "class": "query_term_gap",
+      "n": 1
+    }
+  ],
+  "supplement_recovered": 0,
+  "validation_passed": true,
+  "failed_checks": []
+}
+
+[02:29:06] result.json ok: coverage=0.5 status=partial

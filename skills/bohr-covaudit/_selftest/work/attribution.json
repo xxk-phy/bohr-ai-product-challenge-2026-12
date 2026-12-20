@@ -1,0 +1,92 @@
+{
+  "queries": [
+    {
+      "qid": "q1",
+      "source": "crossref",
+      "query_string": "quantum fisher information flow open quantum systems decoherence metrology",
+      "fields": "all",
+      "from_year": 2015,
+      "to_year": 2025,
+      "note": ""
+    }
+  ],
+  "rows": [
+    {
+      "ref_id": "R004",
+      "primary_class": "time_window",
+      "evidence": {
+        "ref_year": 2003,
+        "windows": [
+          {
+            "qid": "q1",
+            "from": 2015,
+            "to": 2025
+          }
+        ]
+      },
+      "term_cover": null,
+      "missing_terms": [],
+      "matched_queries": []
+    },
+    {
+      "ref_id": "R005",
+      "primary_class": "query_term_gap",
+      "evidence": {
+        "term_cover": 0.0,
+        "missing_terms": [
+          "topological",
+          "insulator",
+          "surface",
+          "states",
+          "probed",
+          "arpes"
+        ],
+        "n_queries": 1,
+        "note": "题名关键术语未出现在任何查询串里（同义表达缺失）"
+      },
+      "term_cover": 0.0,
+      "missing_terms": [
+        "topological",
+        "insulator",
+        "surface",
+        "states",
+        "probed",
+        "arpes"
+      ],
+      "matched_queries": []
+    },
+    {
+      "ref_id": "R006",
+      "primary_class": "source_not_indexed",
+      "evidence": {
+        "needed_sources": [
+          "pubmed"
+        ],
+        "ok_sources": [
+          "crossref"
+        ],
+        "not_available": [
+          "pubmed"
+        ],
+        "note": "该文献的标识符只由未检索或检索失败的库索引"
+      },
+      "term_cover": null,
+      "missing_terms": [],
+      "matched_queries": []
+    }
+  ],
+  "summary": [
+    {
+      "class": "time_window",
+      "n": 1
+    },
+    {
+      "class": "source_not_indexed",
+      "n": 1
+    },
+    {
+      "class": "query_term_gap",
+      "n": 1
+    }
+  ]
+}

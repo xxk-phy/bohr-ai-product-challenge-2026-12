@@ -1,0 +1,36 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "qid": "supp-r1",
+      "query_string": "quantum fisher information flow open quantum systems decoherence metrology arpes early insulator ions models optics",
+      "added_terms": [
+        "arpes",
+        "early",
+        "insulator",
+        "ions",
+        "models",
+        "optics"
+      ],
+      "sources": "same_as_case",
+      "note": "在案例给定语料上重跑；语料外的新文献必须回到数据源层，不能靠改写检索式伪造",
+      "recovered": [],
+      "n_recovered": 0,
+      "marginal_gain": 0.0,
+      "still_missed": [
+        "R004",
+        "R005",
+        "R006"
+      ],
+      "verdict": "stop"
+    }
+  ],
+  "n_rounds": 1,
+  "total_recovered": 0,
+  "needs_new_source": [
+    "R004",
+    "R005",
+    "R006"
+  ],
+  "note": "补检只能回收语料内因阈值/排名漏掉的文献；needs_new_source 里的是语料本身没有的，必须回数据源补库或补时间窗，改写检索式解决不了"
+}
