@@ -28,7 +28,9 @@
 - `measured_by`：A 由 B 指标测量。
 - `mentions`：仅表示文本提及/共现；正式论证尽量少用，不能用它冒充关系证据。
 
-每条边必须包含：`id`、`source`、`target`、`type`、`direction`、`claim`、`conditions`、`evidence[{source_id,paragraph_id,quote,section}]`、`evidence_strength(direct/indirect/uncertain)`、`source_ids`。
+每条边必须包含：`id`、`source`、`target`、`type`、`direction`、`claim`、`claim_origin`、`conditions`、`evidence[{source_id,paragraph_id,quote,section}]`、`evidence_strength(direct/indirect/uncertain)`、`source_ids`。
+
+`claim_origin` 区分 `author_claim`（作者自述）、`cited_restatement`（他人转述，例如“X et al. reported…”）、`background`（引言/背景综述）、`unknown`（无法判断）。转述或背景关系不得标成 `direct`；validate 会对这种组合告警。
 
 ## 3. 证据与定位
 

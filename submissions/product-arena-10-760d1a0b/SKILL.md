@@ -19,13 +19,20 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
    ```
    python /skills/weekly-skill/scripts/kg_tool.py build --index /app/work/paragraph_index.json --out /app/work/graph_seed.json
    ```
-   草稿只是高召回起点，必须逐段人工/模型复核：删除泛词与未见实体，补足至少 2 篇材料的实体/关系/证据，修改关系方向或类型。
-4. 将最终图谱写为 `/app/output/graph.json`（结构见第 2 节），然后跑校验：
+   草稿只是高召回起点，必须逐段人工/模型复核：删除泛词与未见实体，补足至少 2 篇材料的实体/关系/证据，修改关系方向或类型。工具会保守地按“相同专名全称且类型兼容”对齐跨篇节点（在 `aliases` 写 `decision:"merge"`，各边条件保持独立）；缩写、短名、泛词（如 machine learning）一律不自动合并。
+4. 将最终图谱写为 `/app/output/graph.json`（结构见第 2 节）。若你手动改过节点/边/别名/冲突，先重建查询，让所有查询 ID 指向最终图谱：
    ```
-   python /skills/weekly-skill/scripts/kg_tool.py validate --graph /app/output/graph.json --index /app/work/paragraph_index.json --out /app/output/validation.json
+   python /skills/weekly-skill/scripts/kg_tool.py autoquery --graph /app/output/graph.json --out /app/output/queries.json
+   ```
+   然后跑严格校验：
+   ```
+   python /skills/weekly-skill/scripts/kg_tool.py validate --graph /app/output/graph.json --index /app/work/paragraph_index.json --queries /app/output/queries.json --out /app/output/validation.json
    ```
    把所有 `errors` 清零；`warnings` 在 `uncertainties` 说明。不要伪造 `paragraph_id` 或原文短引。
-5. 用最终图谱真实执行至少 3 个查询并写入 `/app/output/queries.json`；再生成 `/app/output/result.json`、`/app/output/report.md`（可用 `kg_tool.py result` 辅助生成，但必须把真实图谱与查询写进去）。
+5. 直接运行 `kg_tool.py result` 生成 `/app/output/result.json`、`report.md`、`evidence.jsonl`（它会自动读取同目录 `validation.json`，也建议显式传 `--validation`；必须把真实图谱与查询写进去）：
+   ```
+   python /skills/weekly-skill/scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --validation /app/output/validation.json --out /app/output
+   ```
 6. 交付前逐条自检：
    - [ ] `result.json` 的 `case_id` 与 `/input/case.json` 一致，`output_contract` 的每个字段存在且非空。
    - [ ] 每篇独立论文有独立 `source_id`，根 DOI/title/authors 只属于第一篇，未套到第二篇。
@@ -40,7 +47,7 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 
 - 先列出 `/input` 下全部文件（`materials/`、`corpus-manifest.json`、`material.json`、`primary-material.json`、`secondary-material.json`、`task.md`、`case.json`）。
 - `corpus-manifest.json` 可能包含每个 `source_id`、DOI、标题、作者、文件、哈希和许可证。为两篇独立论文分别建立 `sources` 条目；`source_id` 用题面清单中的 ID（若有），否则用稳定短 ID 如 `S1`/`S2`，并记录来源文件名和 DOI。
-- `material.json` 是正文段落汇总索引时，可用来交叉提取 `paragraph_id`；`primary-material.json` 和 `secondary-material.json` 保留各自原论文。不要把两篇原文中相同文件格式当成两篇证据，也不要把第一篇的根元数据复制到第二篇。
+- `material.json` 是正文段落汇总索引时，可用来交叉提取 `paragraph_id`；`primary-material.json` 和 `secondary-material.json` 保留各自原论文（可能是段落列表，也可能是内嵌 JATS XML 字符串，`index` 两种都会识别）。不要把两篇原文中相同文件格式当成两篇证据，也不要把第一篇的根元数据复制到第二篇。
 - 段落位置使用组织方 **JATS 段落 ID**（如 `sec-1-p-2`、`p-004`）并记录 `section`（若有）；本任务包没有 PDF 页码，不得推测页码。若原文只有行或段落文本，使用索引生成的 `derived-...` ID，并在 `uncertainties` 说明“没有正式段落 ID，使用索引派生定位”。
 
 ## 2. 图谱数据模型（写入 graph.json）
@@ -61,6 +68,7 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
   "edges": [
     {"id":"E1","source":"N1","target":"N2","type":"uses|evaluated_on|outperforms|compares_with|supports|contradicts|associated_with|is_a|part_of|measured_by|mentions",
      "direction":"source_to_target","claim":"作者直接陈述/支持/比较/矛盾等关系的短句概括",
+     "claim_origin":"author_claim|cited_restatement|background|unknown",
      "conditions":"适用条件、样本、剂量、时间窗等；无则空字符串",
      "evidence":[{"source_id":"S1","paragraph_id":"p-004","quote":"逐字原文短引","section":"Results"}],
      "evidence_strength":"direct|indirect|uncertain",
@@ -83,7 +91,7 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 
 硬性规则：
 1. 节点名必须真的出现在其证据短引/原文段落中；不把模型常识补出的概念当节点。
-2. 每条实质边必须有独立 `source_id`、`paragraph_id` 和原文短引；方向按原文。`evidence_strength`：作者原文直接证明为 `direct`；需要推断/转述为 `indirect`；不能确定或冲突为 `uncertain`。不要把 `associated_with` 自动降级或升级成因果。
+2. 每条实质边必须有独立 `source_id`、`paragraph_id` 和原文短引；方向按原文。`evidence_strength`：作者原文直接证明为 `direct`；需要推断/转述为 `indirect`；不能确定或冲突为 `uncertain`。`claim_origin` 区分 `author_claim`（作者自述）、`cited_restatement`（他人转述）、`background`（背景综述）、`unknown`；转述/背景不得标成 direct。不要把 `associated_with` 自动降级或升级成因果。
 3. 关系类型只用 `uses`（使用/采用）、`evaluated_on`（在某个数据/材料/样本上评价）、`outperforms`（优于/超过）、`compares_with`（与…比较）、`supports`（支持/一致）、`contradicts`（矛盾/相反）、`associated_with`（相关，非因果）、`is_a`（类型）、`part_of`（部分）、`measured_by`（用某指标测量）、`mentions`（仅共现/提及）。若原文关系不明确，宁可不建边，放到 `uncertainties` 或 `conflicts`。
 4. 同一对象跨篇处理：先在每篇内独立建节点；只有两篇中明确出现**同一全称/同一化合物标识/同一 DOI 对象**且没有冲突时，才可合并为同一 canonical 节点，并在 `aliases` 记录 `decision:"merge"` 及依据。仅缩写相同但全称不同、或同名但样本/物种/材料不同，必须保持不同节点并写入 `conflicts`（`same_acronym_different_expansion` / `different_sample` / `different_condition`）。通用词（如 "model"、"method"、"dataset"）不得仅因字面相同合并。
 5. 不要把两篇论文的数值结果、样本量、条件合并成单一结论。每条结论保留 `source_ids`；跨篇结论只能写“两篇分别报告……”，并分别附证据。
@@ -113,6 +121,7 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 - 建 `aliases`：每个别名出现处记录 `surface`、`source_id`、`paragraph_id`、`quote`、`decision`（merge / candidate / keep_separate）和理由。
 - 建 `conflicts`：同名异物、缩写歧义、条件不同、样本不同、结论相反/不一致分别记录；无法判断时 `resolution:"needs_review"`，并在 `uncertainties` 中说明。
 - 至少做一次两篇之间的候选对齐分析：列出 2–5 个候选同一概念或表面相似术语，并逐项给出“合并 / 不合并 / 仅候选”的理由；不要把这一步省略成一句“已对齐”。
+- `build` 的自动合并只限“专名全称完全相同 + 类型兼容”；你要核对 `aliases.decision=="merge"` 是否确实同一对象、是否只是同名异物；若错合，拆回独立节点并改为 `keep_separate`/`conflicts`。通用方法/材料词（如 machine learning）即使同名也保持独立，不因字面相同合并。
 
 ### 3.4 查询（至少 3 个，必须真实执行）
 用最终 `graph.json` 运行查询（可用脚本）并写入 `queries.json`；每个查询必须给出：
@@ -179,6 +188,9 @@ python scripts/kg_tool.py query --graph /app/output/graph.json --text "GraphProb
 python scripts/kg_tool.py query --graph /app/output/graph.json --path "GraphProbe" "PathNet"
 python scripts/kg_tool.py query --graph /app/output/graph.json --suggest 3
 
+# 4b) 复核/修改图谱后重建 3 个带证据查询（直接更新 graph.json 的 queries 字段，并写 queries.json）
+python scripts/kg_tool.py autoquery --graph /app/output/graph.json --out /app/output/queries.json
+
 # 5) 增量更新：加入新来源时保留旧节点/边编号；短名/缩写不自动合并；全称精确合并需 --merge-exact
 python scripts/kg_tool.py update --graph /app/output/graph.json --index /app/work/paragraph_index_new.json --out /app/output/graph_updated.json
 python scripts/kg_tool.py update --graph /app/output/graph.json --index /app/work/paragraph_index_new.json --out /app/output/graph_updated.json --merge-exact
@@ -186,8 +198,8 @@ python scripts/kg_tool.py update --graph /app/output/graph.json --index /app/wor
 # 6) 导出可读图谱文件（Mermaid、Graphviz DOT、TSV、Markdown 摘要）
 python scripts/kg_tool.py export --graph /app/output/graph.json --out /app/output/graph_views
 
-# 7) 生成 result.json、evidence.jsonl、report.md（仍需你复核并补全 output_contract）
-python scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --out /app/output --index /app/work/paragraph_index.json
+# 7) 生成 result.json、evidence.jsonl、report.md（自动读取同目录 validation.json；仍需你复核并补全 output_contract）
+python scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --validation /app/output/validation.json --out /app/output --index /app/work/paragraph_index.json
 
 # 8) 本地回归测试（无需联网；验证 JSON/JATS 索引、别名冲突、校验、查询、增量更新与导出）
 python scripts/selftest.py

@@ -7,6 +7,7 @@ Commands:
   build    build a high-recall seed graph from the paragraph index
   validate check evidence, graph structure, queries and coverage
   query    filter/query graph, text search, depth expansion, shortest path
+  autoquery recompute three evidence-backed queries from the current graph
   update   incrementally add new sources while preserving old node/edge IDs
   export   export readable Mermaid/DOT/TSV/Markdown graph views
   result   write result.json / evidence.jsonl / report.md skeleton
@@ -42,10 +43,26 @@ ALLOWED_TYPES = {
     "Method", "Material", "Task", "Metric", "Species", "Dataset", "Conclusion",
     "Person", "Other",
 }
+ALLOWED_ORIGINS = {"author_claim", "cited_restatement", "background", "unknown"}
 TEXT_KEYS = ("text", "content", "paragraph_text", "paragraphText", "body", "value", "sentence", "paragraph")
+XML_KEYS = ("xml", "jats_xml", "jatsXml", "xml_content", "full_text", "article_xml")
 ID_KEYS = ("paragraph_id", "paragraphId", "para_id", "paraId", "pid", "p_id", "xml_id", "id")
 SECTION_KEYS = ("section", "section_title", "sectionTitle", "heading", "subsection")
-SOURCE_KEYS = ("source_id", "sourceId", "paper_id", "paperId")
+SOURCE_KEYS = ("source_id", "sourceId", "paper_id", "paperId", "doc_id", "document_id")
+# Exact phrases that are too generic to auto-align across papers. Cross-paper
+# merge in build only applies to distinctive full names; ambiguous/short forms
+# stay separate and are recorded as candidate/conflict records.
+GENERIC_MERGE_STOP = {
+    "machine learning", "deep learning", "neural network", "neural networks",
+    "artificial intelligence", "large language model", "large language models",
+    "control group", "treatment group", "study population", "sample size",
+    "statistical analysis", "data analysis", "gene expression", "protein expression",
+    "cell line", "cell lines", "random forest", "logistic regression",
+    "linear regression", "support vector machine", "natural language processing",
+    "knowledge graph", "literature review", "systematic review", "case report",
+    "clinical trial", "in vitro", "in vivo", "whole genome sequencing",
+    "rna sequencing", "polymerase chain reaction", "mass spectrometry",
+}
 
 
 def read_text(path):
@@ -100,17 +117,29 @@ def extract_manifest_entries(obj):
             for y in x:
                 walk(y)
         elif isinstance(x, dict):
-            has_paper_shape = any(k in x for k in ("doi", "source_id", "sourceId", "paper_id", "file", "path"))
+            has_paper_shape = any(k in x for k in (
+                "doi", "DOI", "source_id", "sourceId", "paper_id", "paperId", "doc_id",
+                "file", "path", "filename", "local_path", "source_file", "material_path"))
             if has_paper_shape:
-                sid = first_str(x, ("source_id", "sourceId", "paper_id", "paperId", "id", "key", "name"))
+                sid = first_str(x, ("source_id", "sourceId", "paper_id", "paperId", "doc_id", "document_id", "slug", "key", "name", "id"))
                 doi = first_str(x, ("doi", "DOI"))
-                title = first_str(x, ("title", "title_zh", "paper_title"))
-                file_v = first_str(x, ("file", "path", "filename", "file_name", "material_path"))
-                if not file_v and isinstance(x.get("files"), list) and x.get("files"):
-                    file_v = x["files"][0] if isinstance(x["files"][0], str) else ""
-                authors = x.get("authors") or x.get("author")
+                title = first_str(x, ("title", "title_zh", "paper_title", "article_title"))
+                file_v = first_str(x, ("file", "path", "filename", "file_name", "local_path", "localPath",
+                                       "relative_path", "source_file", "material_path", "xml_file"))
+                for fk in ("files", "materials", "paths"):
+                    fv = x.get(fk)
+                    if not file_v and isinstance(fv, list) and fv:
+                        first = fv[0]
+                        if isinstance(first, str):
+                            file_v = first
+                        elif isinstance(first, dict):
+                            file_v = first_str(first, ("file", "path", "filename", "name", "local_path"))
+                authors = x.get("authors") or x.get("author") or x.get("creator")
                 if isinstance(authors, str):
                     authors = [authors]
+                if isinstance(authors, list):
+                    authors = [a.get("name", "") if isinstance(a, dict) else str(a) for a in authors]
+                    authors = [a for a in authors if a.strip()]
                 if not isinstance(authors, list):
                     authors = []
                 license_v = x.get("license") or x.get("licence") or ""
@@ -119,7 +148,7 @@ def extract_manifest_entries(obj):
                     "authors": authors, "license": license_v, "file": file_v,
                     "raw_keys": sorted(list(x.keys()))[:30],
                 })
-            for k in ("sources", "papers", "documents", "items", "records", "materials", "corpus"):
+            for k in ("sources", "papers", "documents", "items", "records", "materials", "corpus", "entries"):
                 if k in x and isinstance(x[k], (list, dict)):
                     walk(x[k])
     walk(obj)
@@ -299,7 +328,7 @@ def extract_jats(xml_text, source_id, with_meta=False):
                     return
                 seen_elems.add(id(elem))
                 body = _elem_text(elem)
-                if len(body) >= 20:
+                if len(body) >= 8:
                     pid = (elem.attrib.get("id") or "").strip()
                     if not pid:
                         n += 1
@@ -327,7 +356,7 @@ def extract_jats(xml_text, source_id, with_meta=False):
             if body and len(body) <= 200:
                 section = body
             continue
-        if len(body) < 20:
+        if len(body) < 8:
             continue
         idm = re.search(r"\bid\s*=\s*['\"]([^'\"]+)['\"]", attrs, re.I)
         pid = idm.group(1).strip() if idm else ""
@@ -358,11 +387,29 @@ def json_paragraph_walk(obj, source_hint, out, seen, state):
         local_section = sec_v
     # metadata keys at root sometimes carry doi/title; record in state for later
     txt = ""
-    for k in TEXT_KEYS:
+    for k in XML_KEYS:
         v = obj.get(k)
-        if isinstance(v, str) and len(v.strip()) >= 12:
-            txt = norm_ws(v)
+        if isinstance(v, str) and v.strip().startswith("<"):
+            txt = v
             break
+    if not txt:
+        for k in TEXT_KEYS:
+            v = obj.get(k)
+            if isinstance(v, str) and len(v.strip()) >= 12:
+                txt = norm_ws(v)
+                break
+    # Some material JSON wrappers store the original JATS XML as a string
+    # (e.g. {"xml": "<article>..."}). Parse that string with the JATS parser so
+    # real paragraph IDs survive instead of treating the whole XML as one paragraph.
+    if txt and txt.lstrip().startswith("<") and re.search(r"<(?:article|body|sec|p)\b", txt[:4000], re.I):
+        xml_rows = extract_jats(txt, local_sid or source_hint or "S?", with_meta=False)
+        for r in xml_rows:
+            rk = (r["source_id"], r["paragraph_id"], sha_short(r["text"], 16))
+            if rk not in seen:
+                seen.add(rk)
+                r["_order"] = len(out)
+                out.append(r)
+        txt = ""
     if txt:
         pid = ""
         for k in ID_KEYS:
@@ -477,6 +524,27 @@ def cmd_index(args):
                 obj = load_json(f)
                 if obj is None:
                     warnings.append("JSON 解析失败: " + str(f)); continue
+                # If this JSON wraps original JATS XML, also pick up its own front-matter identity.
+                if isinstance(obj, dict):
+                    for _xk in XML_KEYS + ("content",):
+                        _xv = obj.get(_xk)
+                        if isinstance(_xv, str) and _xv.lstrip().startswith("<"):
+                            try:
+                                _, _xm = extract_jats(_xv, sid_hint or "S?", with_meta=True)
+                            except Exception:
+                                _xm = {}
+                            for s in sources:
+                                if s.get("source_id") == sid_hint:
+                                    if _xm.get("title") and not s.get("title"):
+                                        s["title"] = _xm["title"]
+                                    if _xm.get("doi") and not s.get("doi"):
+                                        s["doi"] = _xm["doi"]
+                                    if _xm.get("authors") and not s.get("authors"):
+                                        s["authors"] = _xm["authors"]
+                                    if _xm.get("title") or _xm.get("doi"):
+                                        s["metadata_source"] = (s.get("metadata_source") or "input") + "+embedded-jats-front"
+                                    break
+                            break
                 rows = []
                 json_paragraph_walk(obj, sid_hint, rows, seen, {"section": "", "n": 0})
                 # if material.json root has explicit sources, walker may have S? for missing ids;
@@ -618,6 +686,16 @@ def clean_rel_phrase(s):
     return s
 
 
+def _trim_condition(cand):
+    cand = norm_ws(cand).strip(" ,;:-")
+    # avoid keeping an incomplete parenthetical caused by an earlier decimal/comma split
+    if cand.count("(") > cand.count(")"):
+        cand = cand[:cand.rfind("(")].strip(" ,;:-")
+    if 3 <= len(cand) <= 120:
+        return cand
+    return ""
+
+
 def extract_condition_clause(sent, match_start, match_end):
     """Return a short condition phrase when the sentence states one explicitly.
 
@@ -627,28 +705,47 @@ def extract_condition_clause(sent, match_start, match_end):
     pre = sent[:match_start]
     tail = sent[match_end:]
     tail = re.split(r"\s+(?:and|while|whereas|but|although|however)\s+", tail, maxsplit=1, flags=re.I)[0]
-    m = re.search(r"\b(?:under|when|in the presence of|at|for|among|in)\s+([^.;,]{3,90})", tail, re.I)
+    # decimal points (e.g. 0.91) are not sentence boundaries; stop at a real period/colon
+    tail = re.split(r"(?<!\d)\.(?:\s|$)|;\s*", tail, maxsplit=1)[0]
+    m = re.search(r"\b(?:under|when|in the presence of|at|for|among|in)\s+([^;]{3,90})", tail, re.I)
     if m:
-        cand = norm_ws(m.group(0)).strip(" ,;")
-        if 3 <= len(cand) <= 120:
-            return cand
-    m2 = re.search(r"\b(?:in|under|among|for|when)\s+([^,.;]{3,90})\s*,\s*$", pre, re.I)
+        return _trim_condition(m.group(0))
+    m2 = re.search(r"\b(?:in|under|among|for|when)\s+([^,;]{3,90})\s*,\s*$", pre, re.I)
     if m2:
-        cand = norm_ws(m2.group(0)).strip(" ,;")
-        if 3 <= len(cand) <= 120:
-            return cand
+        return _trim_condition(m2.group(0))
     return ""
 
 
 def extract_condition_from_raw(raw_text):
     if not raw_text:
         return ""
-    m = re.search(r"\b(?:on|in|under|when|for|among|at|in the presence of)\s+([^.;,]{3,90})", raw_text, re.I)
+    raw_text = re.split(r"(?<!\d)\.(?:\s|$)|;\s*", raw_text, maxsplit=1)[0]
+    m = re.search(r"\b(?:on|in|under|when|for|among|at|in the presence of)\s+([^;]{3,90})", raw_text, re.I)
     if m and m.start() > 0:
-        cand = norm_ws(m.group(0)).strip(" ,")
-        if 3 <= len(cand) <= 120:
-            return cand
+        return _trim_condition(m.group(0))
     return ""
+
+
+def classify_claim_origin(sent, section=""):
+    """Distinguish authors' own claim from cited/background restatement.
+
+    This is a draft triage signal only; the Agent must verify against context.
+    """
+    s = sent or ""
+    sec = (section or "").lower()
+    if re.search(r"\b(?:et al\.?|previously (?:reported|shown|found)|earlier (?:work|studies)|"
+                 r"previous(?:ly)? studies|according to|as (?:reported|described) by|"
+                 r"has been (?:reported|shown|suggested)|it is (?:known|reported)|cited)\b", s, re.I) \
+            or re.search(r"\([A-Z][A-Za-z'-]+(?:\s+et\s+al\.?)?,?\s*(?:19|20)\d{2}[a-z]?\)", s):
+        return "cited_restatement"
+    if re.search(r"\b(?:we|our (?:study|results?|analysis|findings?)|in this (?:study|work|paper)|"
+                 r"here,? we|these results?)\b", s, re.I):
+        return "author_claim"
+    if any(k in sec for k in ("introduction", "background", "abstract")):
+        return "background"
+    if any(k in sec for k in ("result", "method", "conclusion", "discussion")):
+        return "author_claim"
+    return "unknown"
 
 
 def guess_type(name, context=""):
@@ -761,6 +858,10 @@ def build_graph_from_index(idx):
     method_cue_re = re.compile(
         r"\b(?:we|authors?|researchers?)\s+(?:used|use|applied|apply|employed|adopted|developed|proposed|evaluated|tested|trained|fine-tuned)\s+(.{2,70}?)(?=[.,;:]|\s+(?:to|for|on|in|with|and|which|that)\b)",
         re.I)
+    acronym_counts = Counter()
+    for _p in paras:
+        for _m in acronym_re.finditer(_p["text"]):
+            acronym_counts[_m.group(1)] += 1
     for p in paras:
         sid = p["source_id"]
         txt = p["text"]
@@ -793,6 +894,8 @@ def build_graph_from_index(idx):
         for m in acronym_re.finditer(txt):
             ab = m.group(1)
             if ab in STOP_ACRONYMS or len(ab) < 2 or ab.isdigit():
+                continue
+            if acronym_counts.get(ab, 0) < 2:
                 continue
             if (sid, norm_key(ab)) in surface_map:
                 continue
@@ -854,13 +957,97 @@ def build_graph_from_index(idx):
                     edge_seen.add(key)
                     ev = {"source_id": sid, "paragraph_id": p["paragraph_id"], "quote": q,
                           "section": p.get("section", "")}
+                    origin = classify_claim_origin(sent, p.get("section", ""))
+                    if origin in ("cited_restatement", "background") and strength == "direct":
+                        strength_eff = "indirect"
+                    else:
+                        strength_eff = strength
                     edges.append({
                         "id": "E%03d" % (len(edges) + 1), "source": na["id"], "target": nb["id"],
                         "type": rtype, "direction": "source_to_target", "claim": sent,
+                        "claim_origin": origin,
                         "conditions": extract_condition_clause(sent, m.start(), m.end()) or extract_condition_from_raw(raw_b),
-                        "evidence": [ev], "evidence_strength": strength,
+                        "evidence": [ev], "evidence_strength": strength_eff,
                         "source_ids": [sid],
                     })
+    # 2b) conservative cross-source alignment by distinctive exact full name.
+    # Two papers often mention the same method/tool/material; leaving duplicate
+    # nodes hurts "对得齐". Only auto-merge exact names that are distinctive
+    # (multi-word or camelCase/model-like single token), type-compatible, and
+    # not in a generic-term stoplist. Conditions stay on each edge unchanged.
+    _by_name = defaultdict(list)
+    for n in nodes:
+        _by_name[norm_key(n.get("name", ""))].append(n)
+
+    def _distinctive(nm):
+        key = norm_key(nm)
+        if not key or key in GENERIC_MERGE_STOP:
+            return False
+        words = key.split()
+        if len(words) >= 2:
+            return True
+        raw = re.sub(r"\s+", "", nm or "")
+        return bool(re.search(r"[a-z][A-Z]|[A-Za-z]\d|[A-Za-z]-[A-Za-z]", raw))
+
+    def _compatible_types(a, b):
+        return a == b or "Other" in (a, b)
+
+    _removed_ids = set()
+    for _key, _group in list(_by_name.items()):
+        if len(_group) < 2:
+            continue
+        _sids = set(s for n in _group for s in (n.get("source_ids") or []))
+        if len(_sids) < 2 or not _distinctive(_group[0].get("name", "")):
+            continue
+        _group = sorted(_group, key=lambda n: n["id"])
+        _canon = _group[0]
+        for _other in _group[1:]:
+            if _other["id"] in _removed_ids:
+                continue
+            if not _compatible_types(_canon.get("type"), _other.get("type")):
+                continue
+            for _sid in _other.get("source_ids") or []:
+                if _sid not in _canon["source_ids"]:
+                    _canon["source_ids"].append(_sid)
+            for _ev in _other.get("evidence") or []:
+                if _ev not in _canon["evidence"]:
+                    _canon["evidence"].append(_ev)
+            for _al in _other.get("aliases") or []:
+                if _al not in _canon.get("aliases", []):
+                    _canon.setdefault("aliases", []).append(_al)
+            for _e in edges:
+                if _e["source"] == _other["id"]:
+                    _e["source"] = _canon["id"]
+                if _e["target"] == _other["id"]:
+                    _e["target"] = _canon["id"]
+            for _al in aliases:
+                if _al.get("canonical_id") == _other["id"]:
+                    _al["canonical_id"] = _canon["id"]
+            _ev0 = (_other.get("evidence") or [{}])[0]
+            aliases.append({
+                "canonical_id": _canon["id"], "surface": _other.get("name", ""),
+                "full_form": _other.get("name", ""),
+                "source_ids": list(_other.get("source_ids") or []),
+                "paragraph_id": _ev0.get("paragraph_id", ""), "quote": _ev0.get("quote", ""),
+                "decision": "merge",
+                "reason": "两篇独立来源出现相同的专名全称且类型兼容；按全称精确对齐为一个概念节点，边仍保留各自来源与条件",
+            })
+            _removed_ids.add(_other["id"])
+    if _removed_ids:
+        nodes[:] = [n for n in nodes if n.get("id") not in _removed_ids]
+        # de-duplicate edges that became parallel after node remapping
+        _new_edges = []; _eseen = {}
+        for _e in edges:
+            _ek = (_e.get("source"), _e.get("target"), _e.get("type"), tuple(sorted(_e.get("source_ids") or [])))
+            if _ek in _eseen:
+                _dst = _eseen[_ek]
+                for _ev in _e.get("evidence") or []:
+                    if _ev not in _dst.setdefault("evidence", []):
+                        _dst["evidence"].append(_ev)
+                continue
+            _eseen[_ek] = _e
+            _new_edges.append(_e)
+        edges[:] = _new_edges
     # 3) cross-source alignment candidates & same-acronym conflicts
     by_norm = defaultdict(list)
     for n in nodes:
@@ -962,6 +1149,92 @@ def build_graph_from_index(idx):
         "warnings": ["这是高召回初始图谱草稿；正式提交前必须由 Agent 逐段核对并修正关系方向、条件、类型与别名合并。"],
     }
     return graph
+
+
+def generate_queries(graph):
+    """Recompute three evidence-backed queries from the current graph.
+
+    Used after an Agent manually edits nodes/edges/aliases/conflicts so that
+    queries never point at stale IDs.
+    """
+    nodes = graph.get("nodes", [])
+    edges = graph.get("edges", [])
+    aliases = graph.get("aliases", [])
+    conflicts = graph.get("conflicts", [])
+    queries = []
+    deg = defaultdict(int)
+    for e in edges:
+        deg[e.get("source")] += 1
+        deg[e.get("target")] += 1
+    if nodes:
+        top = max(nodes, key=lambda n: deg.get(n.get("id"), 0))
+        rel_edges = [e for e in edges if e.get("source") == top.get("id") or e.get("target") == top.get("id")]
+        qev = []
+        for e in rel_edges[:5]:
+            qev.extend(e.get("evidence", []))
+        if not qev and top.get("evidence"):
+            qev = top["evidence"][:2]
+        queries.append({
+            "query_id": "Q1",
+            "question": "图谱中度数最高的实体 %s 与其他实体有哪些关系？" % top.get("name"),
+            "query": "entity_incident_edges(%s)" % top.get("id"),
+            "executed": True,
+            "result_nodes": [top.get("id")] + sorted(set([e.get("source") for e in rel_edges] + [e.get("target") for e in rel_edges])),
+            "result_edges": [e.get("id") for e in rel_edges],
+            "answer": ("实体 %s 在图谱中有 %d 条直接关系；每条关系的方向、类型和原文短引见 result_edges 对应的 evidence。" % (top.get("name"), len(rel_edges))) if rel_edges else ("图谱中 %s 暂未形成有证据的有向关系；不能据此断言不存在。" % top.get("name")),
+            "evidence": qev[:8],
+            "uncertainties": "" if rel_edges else "仅有节点证据，缺少明确关系句，未强行建边。",
+            "status": "ok" if rel_edges else "partial",
+        })
+    align_items = [a for a in aliases if a.get("decision") in ("merge", "candidate")]
+    cross_ev = []
+    for a in align_items[:6]:
+        if a.get("quote") and a.get("paragraph_id") and a.get("source_ids"):
+            cross_ev.append({"source_id": a["source_ids"][0], "paragraph_id": a.get("paragraph_id", ""),
+                             "quote": a.get("quote", "")})
+    cross_nodes = sorted(set(a.get("canonical_id") for a in align_items if a.get("canonical_id")))
+    queries.append({
+        "query_id": "Q2",
+        "question": "跨篇对比：两篇论文中哪些概念表面相同或存在别名，是否可以合并？",
+        "query": "alignment_candidates(cross_source)",
+        "executed": True,
+        "result_nodes": cross_nodes,
+        "result_edges": [],
+        "answer": ("共发现 %d 条跨篇/别名候选记录；相同全称且类型兼容者已记录为 merge，其余仅保留 candidate/keep_separate，不自动合并。"
+                   % len(align_items)) if align_items else "当前图谱中没有可据以合并的跨篇同名概念；两篇的实体保持独立。",
+        "evidence": cross_ev[:8],
+        "uncertainties": "跨篇合并需核对全称、化合物/物种/样本和实验条件；仅有字面相同不足以合并。",
+        "status": "partial" if align_items else "no_result",
+    })
+    conf_ev = []
+    for c in conflicts[:5]:
+        conf_ev.extend([ev for ev in (c.get("evidence") or []) if isinstance(ev, dict)])
+    queries.append({
+        "query_id": "Q3",
+        "question": "图谱中有哪些冲突、信息不足或不能确定的关系？",
+        "query": "conflicts_and_uncertain_edges()",
+        "executed": True,
+        "result_nodes": sorted(set(e for c in conflicts for e in (c.get("entities") or []))),
+        "result_edges": [e.get("id") for e in edges if e.get("evidence_strength") != "direct"],
+        "answer": ("记录到 %d 条冲突/同名异物记录，以及 %d 条非直接证据关系；未将冲突强行合并。"
+                   % (len(conflicts), sum(1 for e in edges if e.get("evidence_strength") != "direct"))),
+        "evidence": conf_ev[:8],
+        "uncertainties": "源内未报告项与材料缺口见 uncertainties；没有证据支持的关系保持缺失。",
+        "status": "ok" if conflicts else "partial",
+    })
+    return queries
+
+
+def cmd_autoquery(args):
+    graph = json.loads(read_text(args.graph))
+    qlist = generate_queries(graph)
+    graph["queries"] = qlist
+    Path(args.graph).write_text(json.dumps(graph, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps({"queries": qlist}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("AUTOQUERY OK: queries=%d -> %s" % (len(qlist), args.out or args.graph))
+    return 0
 
 
 def cmd_build(args):
@@ -1264,6 +1537,13 @@ def cmd_validate(args):
             errors.append("边 %s 缺 direction" % eid)
         if e.get("evidence_strength") not in ("direct", "indirect", "uncertain"):
             errors.append("边 %s evidence_strength 非 direct/indirect/uncertain" % eid)
+        origin = e.get("claim_origin")
+        if not origin:
+            warnings.append("边 %s 缺 claim_origin（作者自述 author_claim / 他人转述 cited_restatement / 背景 background），请核对不要混淆" % eid)
+        elif origin not in ALLOWED_ORIGINS:
+            errors.append("边 %s claim_origin 非 author_claim/cited_restatement/background/unknown" % eid)
+        elif origin in ("cited_restatement", "background") and e.get("evidence_strength") == "direct":
+            warnings.append("边 %s 标为 %s 却使用 evidence_strength=direct；转述/背景不应写成作者直接结论" % (eid, origin))
         if not e.get("source_ids"):
             errors.append("边 %s 缺 source_ids" % eid)
         validate_evidence(e.get("evidence"), pmap, "边 %s" % eid, errors, warnings)
@@ -1629,37 +1909,51 @@ def cmd_export(args):
 
 
 def contract_field_names(case):
+    """Extract only real contracted field names (never type words/descriptions)."""
     names = []
-    oc = case.get("output_contract") if isinstance(case, dict) else None
-    def walk(x):
+    def add(s):
+        if not isinstance(s, str):
+            return
+        s = s.strip()
+        if not s or not re.match(r"^[A-Za-z_][A-Za-z0-9_]{1,40}$", s):
+            return
+        if s.lower() in ("name", "field", "key", "id", "required", "fields", "properties", "items",
+                         "type", "description", "format", "string", "object", "array", "number",
+                         "boolean", "text", "json", "markdown", "notes", "note", "schema_version"):
+            return
+        if s not in names:
+            names.append(s)
+
+    def collect(x):
         if isinstance(x, str):
-            if re.match(r"^[A-Za-z_][A-Za-z0-9_]{1,40}$", x): names.append(x)
+            add(x)
         elif isinstance(x, list):
-            for y in x: walk(y)
+            for y in x:
+                collect(y)
         elif isinstance(x, dict):
-            for k in ("name", "field", "key", "required", "id"):
-                if isinstance(x.get(k), str): names.append(x[k])
-            for k, v in x.items():
-                if k not in ("name", "field", "key", "required", "id"):
-                    walk(v)
-    if oc is not None:
-        if isinstance(oc, dict):
-            if not any(k in oc for k in ("fields", "required", "properties")):
-                for k in oc.keys():
-                    if isinstance(k, str): names.append(k)
-            else:
-                for k, v in oc.items(): walk(v)
-        else:
-            walk(oc)
-    # unique preserve order, strip generic words
-    out = []
-    for n in names:
-        n = n.strip()
-        if not n or n in out: continue
-        if n.lower() in ("name", "field", "key", "id", "required", "fields", "properties", "items", "type", "description"):
-            continue
-        out.append(n)
-    return out
+            picked = False
+            for k in ("name", "field", "key"):
+                if isinstance(x.get(k), str):
+                    add(x[k]); picked = True; break
+            if not picked:
+                # A mapping like {"graph": {...}, "queries": {...}} uses its keys as field names.
+                for kk in x.keys():
+                    add(kk)
+
+    oc = case.get("output_contract") if isinstance(case, dict) else None
+    if isinstance(oc, dict):
+        containers = ("fields", "required_fields", "requiredFields", "required", "properties", "outputs", "items")
+        found_container = False
+        for k in containers:
+            if k in oc:
+                found_container = True
+                collect(oc[k])
+        if not found_container:
+            for kk in oc.keys():
+                add(kk)
+    else:
+        collect(oc)
+    return names
 
 
 def map_contract_value(name, ctx):
@@ -1759,10 +2053,12 @@ def cmd_result(args):
     if args.queries:
         qobj = json.loads(read_text(args.queries))
         qlist = qobj.get("queries", qobj) if isinstance(qobj, dict) else qobj
+        # explicit queries are the final ones; keep result.json.graph consistent
+        graph["queries"] = qlist
     else:
         qlist = graph.get("queries", [])
-    if qlist and not graph.get("queries"):
-        graph["queries"] = qlist
+    if not isinstance(qlist, list):
+        qlist = []
     # evidence flat
     evidence = []
     for n in graph.get("nodes", []):
@@ -1801,6 +2097,13 @@ def cmd_result(args):
     validation = None
     if args.validation:
         validation = load_json(args.validation)
+    else:
+        # Auto-discover validation.json beside graph.json/result output so a
+        # forgotten --validation flag never produces an empty validation block.
+        for cand in (Path(args.graph).parent / "validation.json", Path(args.out) / "validation.json"):
+            if cand.exists():
+                validation = load_json(cand)
+                break
     if isinstance(validation, dict) and validation.get("pass") is False:
         for err in (validation.get("errors") or [])[:20]:
             msg = "校验错误：" + str(err)
@@ -1809,16 +2112,17 @@ def cmd_result(args):
     if args.status:
         status = args.status
     elif (isinstance(validation, dict) and validation.get("pass") is False) or uncertainties \
-            or len(graph.get("nodes", [])) < 8 or len(graph.get("edges", [])) < 5 \
-            or any(isinstance(q, dict) and q.get("status") == "no_result" for q in (qlist if isinstance(qlist, list) else [])):
+            or len(graph.get("nodes", [])) < 8 or len(graph.get("edges", [])) < 5:
         status = "partial"
     else:
         status = "ok"
     changes = [
         "已运行 index：抽取独立来源和段落索引（不预置答案）",
         "已依据真实段落短引构建图谱：%d 节点 / %d 边" % (len(graph.get("nodes", [])), len(graph.get("edges", []))),
-        "已记录别名/对齐 %d 条、冲突 %d 条、查询 %d 个" % (len(graph.get("aliases", [])), len(graph.get("conflicts", [])), len(qlist) if isinstance(qlist, list) else 0),
-        "校验：%s" % (("pass" if validation.get("pass") else "存在错误") if isinstance(validation, dict) else "未运行/未读取"),
+        "已记录别名/对齐 %d 条、冲突 %d 条、查询 %d 个" % (len(graph.get("aliases", [])), len(graph.get("conflicts", [])), len(qlist)),
+        "校验：%s" % (("pass=true, errors=%d, warnings=%d" % (validation.get("error_count", 0), validation.get("warning_count", 0)))
+                     if isinstance(validation, dict) and validation.get("pass") else
+                     ("存在错误，详见 validation.json" if isinstance(validation, dict) else "未运行/未读取")),
     ]
     report = build_report(case.get("case_id") if isinstance(case, dict) and case.get("case_id") else case_id,
                           graph, qlist if isinstance(qlist, list) else [], status=status,
@@ -1838,6 +2142,7 @@ def cmd_result(args):
         "uncertainties": uncertainties,
         "changes": changes,
         "validation": validation or {},
+        "files": ["result.json", "graph.json", "queries.json", "evidence.jsonl", "report.md", "validation.json"],
     }
     # fill output_contract field names if present
     for fname in contract_field_names(case):
@@ -1880,6 +2185,11 @@ def main():
     p.add_argument("--index", required=True)
     p.add_argument("--out", required=True)
     p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("autoquery", help="recompute 3 evidence-backed queries from the current graph in place")
+    p.add_argument("--graph", required=True)
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_autoquery)
 
     p = sub.add_parser("validate")
     p.add_argument("--graph", required=True)

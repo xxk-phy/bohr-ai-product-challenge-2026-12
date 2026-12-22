@@ -156,6 +156,58 @@ def test_json_case(root):
             "warning_sample": (val.get("warnings") or [])[:3]}
 
 
+def test_wrapper_and_merge(root):
+    """JSON wrapper with embedded JATS XML + cross-source exact-name merge."""
+    inp = Path(root) / "case_wrap"
+    work = Path(root) / "work_wrap"
+    out = Path(root) / "out_wrap"
+    write_json(inp / "case.json", {"case_id": "selftest-wrap",
+        "output_contract": {"fields": [
+            {"name": "graph", "type": "object", "description": "knowledge graph"},
+            {"name": "queries", "type": "array"},
+        ]}})
+    write_json(inp / "corpus-manifest.json", {"papers": [
+        {"sourceId": "S1", "local_path": "primary-material.json", "title": "Wrapper One", "doi": "10.1000/wrap-one"},
+        {"sourceId": "S2", "filename": "secondary-material.json", "title": "Wrapper Two", "doi": "10.1000/wrap-two"},
+    ]})
+    xml = """<article xmlns="http://jats.nlm.nih.gov/ns/1.3"><front><article-meta>
+<title-group><article-title>Wrapper One</article-title></title-group>
+<article-id pub-id-type="doi">10.1000/wrap-one</article-id></article-meta></front>
+<body><sec><title>Methods</title>
+<p id="wp-1">We applied GraphGlow (GG) to the TCGA-LUAD cohort for validation.</p>
+<p id="wp-2">GraphGlow outperformed PathNet on the TCGA-LUAD cohort.</p>
+</sec></body></article>"""
+    write_json(inp / "primary-material.json", {"title": "Wrapper One", "doi": "10.1000/wrap-one", "xml": xml})
+    write_json(inp / "secondary-material.json", {"title": "Wrapper Two", "doi": "10.1000/wrap-two", "paragraphs": [
+        {"paragraph_id": "sp-1", "section": "Methods", "text": "GraphGlow was evaluated on the MET cohort."},
+        {"paragraph_id": "sp-2", "section": "Results", "text": "GraphGlow outperformed PathNet on the MET cohort."},
+    ]})
+    run("index", "--input", inp, "--out", work)
+    idx = json.loads((work / "paragraph_index.json").read_text(encoding="utf-8"))
+    assert [p["paragraph_id"] for p in idx["paragraphs"] if p["source_id"] == "S1"] == ["wp-1", "wp-2"], idx["paragraphs"]
+    assert len(idx["sources"]) == 2 and idx["sources"][0]["doi"] == "10.1000/wrap-one"
+    run("build", "--index", work / "paragraph_index.json", "--out", work / "graph.json")
+    graph = json.loads((work / "graph.json").read_text(encoding="utf-8"))
+    glow = [n for n in graph["nodes"] if n["name"] == "GraphGlow"]
+    assert len(glow) == 1 and set(glow[0]["source_ids"]) == {"S1", "S2"}, glow
+    assert any(a.get("decision") == "merge" and a.get("canonical_id") == glow[0]["id"] for a in graph["aliases"])
+    # autoquery rewrites queries from the current graph
+    run("autoquery", "--graph", work / "graph.json", "--out", work / "queries.json")
+    g2 = json.loads((work / "graph.json").read_text(encoding="utf-8"))
+    assert len(g2["queries"]) >= 3 and (work / "queries.json").exists()
+    run("validate", "--graph", work / "graph.json", "--index", work / "paragraph_index.json",
+        "--out", out / "validation.json")
+    val = json.loads((out / "validation.json").read_text(encoding="utf-8"))
+    assert val["pass"] is True, val
+    # result must auto-load validation.json and never invent type words as fields
+    run("result", "--case", inp / "case.json", "--graph", work / "graph.json", "--out", out)
+    res = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert res["status"] in ("ok", "partial") and res["validation"].get("pass") is True, res.get("validation")
+    assert "string" not in res and "object" not in res and "array" not in res, "contract parser leaked type words"
+    assert res["graph"]["queries"] == res["queries"]
+    return {"merged_node": glow[0]["name"], "source_ids": glow[0]["source_ids"], "nodes": len(graph["nodes"])}
+
+
 def test_jats(root):
     inp = Path(root) / "case_jats"
     work = Path(root) / "work_jats"
@@ -196,8 +248,9 @@ def test_jats(root):
 def main():
     with tempfile.TemporaryDirectory(prefix="kg_selftest_") as td:
         a = test_json_case(td)
+        c = test_wrapper_and_merge(td)
         b = test_jats(td)
-    print("SELFTEST OK:", json.dumps({"json_case": a, "jats_case": b}, ensure_ascii=False))
+    print("SELFTEST OK:", json.dumps({"json_case": a, "wrapper_merge_case": c, "jats_case": b}, ensure_ascii=False))
     return 0
 
 
