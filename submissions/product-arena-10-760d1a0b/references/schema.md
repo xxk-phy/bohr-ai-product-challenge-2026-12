@@ -48,7 +48,16 @@
 | 可靠体验 | 10 | 缺文件/解析失败/无结果/字段歧义均保留 partial 与原因 | uncertainties、status、validation |
 | 生态贡献 | 10 | SKILL.md、schema、脚本、最小示例、README/SUBMISSION | 本包及 GitHub |
 
-## 5. 常见错误（validate 会拦截）
+## 5. 增量更新约定（update）
+
+- 旧图谱中的 `Nxxx`/`Exxx` 编号永不重排或重编号；新节点/边从现有最大编号继续递增。
+- 新来源中的短名/缩写（单词或全大写）即使与旧节点同名也只记 `aliases[].decision="candidate"`，保持独立节点，不自动合并。
+- 默认保守策略：新实体独立新增；只有显式 `--merge-exact` 且为多词全称、类型一致时，才合并到旧节点并记录 `decision="merge"` 与依据。
+- 每次更新追加 `update_log`，写明 `new_source_ids`、`preserved_node_ids`、`preserved_edge_ids`、`added_nodes`、`merged_nodes`、`added_edges`、`skipped_duplicate_edges`、`added_aliases`、`added_conflicts` 与策略。
+- 新增 `queries` 追加一条增量摘要查询；旧查询保持可执行，不改变旧结果。
+- `export` 生成 `graph.mmd`、`graph.dot`、`nodes.tsv`、`edges.tsv`、`graph_summary.md`，便于阅读与复核；不替代 JSON 主图谱。
+
+## 6. 常见错误（validate 会拦截）
 
 - 引用了索引中不存在的 `paragraph_id` 或 `source_id`。
 - `quote` 被改写、超出段落、带省略号或不足以定位。

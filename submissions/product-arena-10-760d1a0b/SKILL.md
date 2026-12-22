@@ -179,10 +179,17 @@ python scripts/kg_tool.py query --graph /app/output/graph.json --text "GraphProb
 python scripts/kg_tool.py query --graph /app/output/graph.json --path "GraphProbe" "PathNet"
 python scripts/kg_tool.py query --graph /app/output/graph.json --suggest 3
 
-# 5) 生成 result.json、evidence.jsonl、report.md（仍需你复核并补全 output_contract）
+# 5) 增量更新：加入新来源时保留旧节点/边编号；短名/缩写不自动合并；全称精确合并需 --merge-exact
+python scripts/kg_tool.py update --graph /app/output/graph.json --index /app/work/paragraph_index_new.json --out /app/output/graph_updated.json
+python scripts/kg_tool.py update --graph /app/output/graph.json --index /app/work/paragraph_index_new.json --out /app/output/graph_updated.json --merge-exact
+
+# 6) 导出可读图谱文件（Mermaid、Graphviz DOT、TSV、Markdown 摘要）
+python scripts/kg_tool.py export --graph /app/output/graph.json --out /app/output/graph_views
+
+# 7) 生成 result.json、evidence.jsonl、report.md（仍需你复核并补全 output_contract）
 python scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --out /app/output --index /app/work/paragraph_index.json
 
-# 6) 本地回归测试（无需联网；验证 JSON/JATS 索引、别名冲突、校验与查询）
+# 8) 本地回归测试（无需联网；验证 JSON/JATS 索引、别名冲突、校验、查询、增量更新与导出）
 python scripts/selftest.py
 ```
 

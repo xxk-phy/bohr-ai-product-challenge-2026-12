@@ -6,7 +6,9 @@ Commands:
   index    build paragraph index from /input (JSON / JATS XML / text)
   build    build a high-recall seed graph from the paragraph index
   validate check evidence, graph structure, queries and coverage
-  query    filter/query graph or suggest queries
+  query    filter/query graph, text search, depth expansion, shortest path
+  update   incrementally add new sources while preserving old node/edge IDs
+  export   export readable Mermaid/DOT/TSV/Markdown graph views
   result   write result.json / evidence.jsonl / report.md skeleton
 """
 import argparse
@@ -16,6 +18,7 @@ import json
 import os
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict, deque
 from pathlib import Path
@@ -669,8 +672,7 @@ def guess_type(name, context=""):
     return "Other"
 
 
-def cmd_build(args):
-    idx = json.loads(read_text(args.index))
+def build_graph_from_index(idx):
     sources = idx.get("sources", [])
     paras = idx.get("paragraphs", [])
     pmap = {r["record_id"]: r for r in paras if r.get("record_id")}
@@ -959,14 +961,191 @@ def cmd_build(args):
         "seed_stats": {"nodes": len(nodes), "edges": len(edges), "aliases": len(aliases), "conflicts": len(conflicts)},
         "warnings": ["这是高召回初始图谱草稿；正式提交前必须由 Agent 逐段核对并修正关系方向、条件、类型与别名合并。"],
     }
+    return graph
+
+
+def cmd_build(args):
+    idx = json.loads(read_text(args.index))
+    graph = build_graph_from_index(idx)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(graph, f, ensure_ascii=False, indent=2)
+    nodes = graph.get("nodes", []); edges = graph.get("edges", [])
     print("BUILD OK: nodes=%d edges=%d aliases=%d conflicts=%d -> %s" %
-          (len(nodes), len(edges), len(aliases), len(conflicts), out))
+          (len(nodes), len(edges), len(graph.get("aliases", [])), len(graph.get("conflicts", [])), out))
     if not nodes:
         print("WARNING: no seed nodes found; Agent must extract entities manually from paragraph_index.json")
+    return 0
+
+
+def _max_id_num(ids, prefix):
+    nums = []
+    for x in ids or []:
+        m = re.match(r"^%s(\d+)$" % re.escape(prefix), str(x))
+        if m:
+            nums.append(int(m.group(1)))
+    return max(nums or [0])
+
+
+def cmd_update(args):
+    """Incrementally add new sources to an existing graph while preserving old IDs.
+
+    Old node/edge IDs are never renumbered. Short names/acronyms are never
+    auto-merged across papers; exact full names merge only with --merge-exact.
+    """
+    old = json.loads(read_text(args.graph))
+    idx = json.loads(read_text(args.index))
+    old_sids = {s.get("source_id") for s in old.get("sources", []) if isinstance(s, dict) and s.get("source_id")}
+    wanted = set(getattr(args, "source_id", None) or [])
+    new_sources = [s for s in idx.get("sources", []) if isinstance(s, dict)
+                   and s.get("source_id") not in old_sids and (not wanted or s.get("source_id") in wanted)]
+    new_sids = {s.get("source_id") for s in new_sources}
+    new_paras = [p for p in idx.get("paragraphs", []) if p.get("source_id") in new_sids]
+    merged = json.loads(json.dumps(old))
+    if not new_sources or not new_paras:
+        merged.setdefault("update_log", []).append({
+            "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "new_source_ids": [], "added_nodes": [], "added_edges": [],
+            "merged_nodes": [], "policy": "no new sources found; graph unchanged",
+        })
+        out = Path(args.out); out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("UPDATE OK: no new sources -> %s" % out)
+        return 0
+    seed = build_graph_from_index({"sources": new_sources, "paragraphs": new_paras})
+    merged.setdefault("sources", []).extend(new_sources)
+    merged.setdefault("nodes", []); merged.setdefault("edges", [])
+    merged.setdefault("aliases", []); merged.setdefault("conflicts", [])
+    merged.setdefault("queries", [])
+    next_n = _max_id_num([n.get("id") for n in merged["nodes"]], "N") + 1
+    next_e = _max_id_num([e.get("id") for e in merged["edges"]], "E") + 1
+
+    def node_surfaces(n):
+        return [n.get("name", "")] + list(n.get("aliases") or [])
+
+    old_surface = {}
+    for n in merged["nodes"]:
+        for s in node_surfaces(n):
+            k = norm_key(s)
+            if k:
+                old_surface.setdefault(k, n)
+    id_map = {}
+    merge_records = []
+    added_nodes = []
+    auto_merge = bool(getattr(args, "merge_exact", False))
+    for sn in seed.get("nodes", []):
+        name = sn.get("name", "")
+        nk = norm_key(name)
+        cand = old_surface.get(nk)
+        is_short = len(name.split()) < 2 or name.isupper()
+        can_merge = auto_merge and cand is not None and not is_short and (
+            sn.get("type") == cand.get("type") or "Other" in (sn.get("type"), cand.get("type")))
+        if can_merge:
+            cid = cand["id"]
+            id_map[sn["id"]] = cid
+            for sid in sn.get("source_ids", []):
+                if sid not in cand.setdefault("source_ids", []):
+                    cand["source_ids"].append(sid)
+            for ev in sn.get("evidence", []):
+                if ev not in cand.setdefault("evidence", []):
+                    cand["evidence"].append(ev)
+            for al in sn.get("aliases", []):
+                if al not in cand.setdefault("aliases", []):
+                    cand["aliases"].append(al)
+            ev0 = (sn.get("evidence") or [{}])[0]
+            merged["aliases"].append({
+                "canonical_id": cid, "surface": name, "full_form": cand.get("name", name),
+                "source_ids": list(sn.get("source_ids") or []),
+                "paragraph_id": ev0.get("paragraph_id", ""), "quote": ev0.get("quote", ""),
+                "decision": "merge", "reason": "增量更新：全称规范化与类型一致，按 --merge-exact 合并；仍需人工复核",
+            })
+            merge_records.append({"seed_node": sn["id"], "into": cid, "name": name})
+        else:
+            nid = "N%03d" % next_n; next_n += 1
+            id_map[sn["id"]] = nid
+            nn = json.loads(json.dumps(sn)); nn["id"] = nid
+            nn["notes"] = (nn.get("notes") or "") + " [incremental update]"
+            merged["nodes"].append(nn)
+            added_nodes.append(nid)
+            if cand is not None and is_short:
+                ev0 = (sn.get("evidence") or [{}])[0]
+                merged["aliases"].append({
+                    "canonical_id": cand["id"], "surface": name, "full_form": cand.get("name", name),
+                    "source_ids": list(sn.get("source_ids") or []),
+                    "paragraph_id": ev0.get("paragraph_id", ""), "quote": ev0.get("quote", ""),
+                    "decision": "candidate",
+                    "reason": "增量更新：新旧来源出现相同短名/缩写，未自动合并；需核对全称、对象与条件",
+                })
+    # map seed aliases to merged IDs
+    added_aliases = 0
+    for a in seed.get("aliases", []):
+        aa = json.loads(json.dumps(a))
+        if aa.get("canonical_id") in id_map:
+            aa["canonical_id"] = id_map[aa["canonical_id"]]
+        key = (aa.get("canonical_id"), aa.get("surface"), aa.get("full_form"),
+               (aa.get("source_ids") or [""])[0], aa.get("paragraph_id"))
+        if not any((x.get("canonical_id"), x.get("surface"), x.get("full_form"),
+                    (x.get("source_ids") or [""])[0], x.get("paragraph_id")) == key
+                   for x in merged["aliases"]):
+            merged["aliases"].append(aa); added_aliases += 1
+    # map seed conflicts
+    added_conflicts = 0
+    for c in seed.get("conflicts", []):
+        cc = json.loads(json.dumps(c))
+        cc["entities"] = [id_map.get(x, x) for x in cc.get("entities", [])]
+        if not any(x.get("type") == cc.get("type") and x.get("entities") == cc.get("entities")
+                   and x.get("description") == cc.get("description") for x in merged["conflicts"]):
+            merged["conflicts"].append(cc); added_conflicts += 1
+    # add seed edges with new IDs; keep old edges untouched
+    added_edges = []; skipped_edges = 0
+    for se in seed.get("edges", []):
+        s = id_map.get(se.get("source")); t = id_map.get(se.get("target"))
+        if not s or not t or s == t:
+            continue
+        dup = any(e.get("source") == s and e.get("target") == t and e.get("type") == se.get("type")
+                  and set(e.get("source_ids") or []) == set(se.get("source_ids") or [])
+                  for e in merged["edges"])
+        if dup:
+            skipped_edges += 1; continue
+        ee = json.loads(json.dumps(se)); ee["id"] = "E%03d" % next_e; next_e += 1
+        ee["source"] = s; ee["target"] = t
+        merged["edges"].append(ee); added_edges.append(ee["id"])
+
+    # add an update summary query (real executed result against the updated graph)
+    new_qid = "Q%d" % (len(merged["queries"]) + 1)
+    added_ev = []
+    for nid in added_nodes[:3]:
+        n = next(x for x in merged["nodes"] if x.get("id") == nid)
+        added_ev.extend(n.get("evidence", [])[:1])
+    merged["queries"].append({
+        "query_id": new_qid,
+        "question": "增量更新加入了哪些新来源、节点和有向关系，旧编号是否保留？",
+        "query": "incremental_update_summary(%s)" % ",".join(sorted(new_sids)),
+        "executed": True,
+        "result_nodes": added_nodes + [r["into"] for r in merge_records],
+        "result_edges": added_edges,
+        "answer": "新增来源 %s；新增节点 %d 个、合并节点 %d 个、新增边 %d 条；原有节点/边编号全部保留，跳过重复边 %d 条。"
+                  % (sorted(new_sids), len(added_nodes), len(merge_records), len(added_edges), skipped_edges),
+        "evidence": added_ev[:8],
+        "uncertainties": "新增节点/关系来自自动抽取草稿，正式使用前仍需逐段核对；短名/缩写未自动合并。",
+        "status": "ok" if added_nodes or added_edges else "partial",
+    })
+    merged["update_log"] = merged.get("update_log", []) + [{
+        "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "new_source_ids": sorted(new_sids),
+        "preserved_node_ids": [n.get("id") for n in old.get("nodes", [])],
+        "preserved_edge_ids": [e.get("id") for e in old.get("edges", [])],
+        "added_nodes": added_nodes, "merged_nodes": merge_records,
+        "added_edges": added_edges, "skipped_duplicate_edges": skipped_edges,
+        "added_aliases": added_aliases, "added_conflicts": added_conflicts,
+        "single_short_name_candidate_records": sum(1 for a in merged["aliases"] if a.get("canonical_id") in [n.get("id") for n in old.get("nodes", [])] and a.get("decision") == "candidate" and any(s in new_sids for s in a.get("source_ids", []))),
+        "policy": "preserve existing IDs; never auto-merge acronyms/short names; exact full names merged only with --merge-exact",
+    }]
+    out = Path(args.out); out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("UPDATE OK: +sources=%d +nodes=%d +edges=%d merged=%d -> %s" %
+          (len(new_sources), len(added_nodes), len(added_edges), len(merge_records), out))
     return 0
 
 
@@ -1381,6 +1560,74 @@ def cmd_query(args):
     return 0
 
 
+def _mermaid_escape(s):
+    return str(s or "").replace('"', "'").replace("\n", " ")
+
+
+def cmd_export(args):
+    """Export readable graph views: Mermaid, Graphviz DOT, node/edge TSV, summary MD."""
+    graph = json.loads(read_text(args.graph))
+    nodes = graph.get("nodes", []); edges = graph.get("edges", [])
+    nid_to_node = {n.get("id"): n for n in nodes if isinstance(n, dict)}
+    out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    # Mermaid flowchart
+    mmd = ["flowchart LR"]
+    for n in nodes:
+        nid = re.sub(r"[^A-Za-z0-9_]", "_", str(n.get("id", "N")))
+        label = _mermaid_escape("%s (%s)" % (n.get("name", ""), n.get("type", "")))
+        mmd.append('  %s["%s"]' % (nid, label))
+    for e in edges:
+        sid = re.sub(r"[^A-Za-z0-9_]", "_", str(e.get("source", "")))
+        tid = re.sub(r"[^A-Za-z0-9_]", "_", str(e.get("target", "")))
+        lbl = _mermaid_escape(e.get("type", ""))
+        mmd.append("  %s -->|%s| %s" % (sid, lbl, tid))
+    (out / "graph.mmd").write_text("\n".join(mmd) + "\n", encoding="utf-8")
+    # Graphviz DOT
+    dot = ['digraph LiteratureKG {', '  rankdir=LR;', '  node [shape=box, fontname="Helvetica"];']
+    for n in nodes:
+        nid = str(n.get("id", "N")).replace('"', '\\"')
+        lbl = _mermaid_escape("%s\\n%s" % (n.get("name", ""), n.get("type", "")))
+        dot.append('  "%s" [label="%s"];' % (nid, lbl))
+    for e in edges:
+        s = str(e.get("source", "")).replace('"', '\\"')
+        t = str(e.get("target", "")).replace('"', '\\"')
+        lbl = _mermaid_escape(e.get("type", ""))
+        dot.append('  "%s" -> "%s" [label="%s"];' % (s, t, lbl))
+    dot.append("}")
+    (out / "graph.dot").write_text("\n".join(dot) + "\n", encoding="utf-8")
+    # TSV tables
+    ntsv = ["id\tname\ttype\taliases\tsource_ids\tevidence_count"]
+    for n in nodes:
+        ntsv.append("\t".join([str(n.get("id", "")), str(n.get("name", "")), str(n.get("type", "")),
+                               ", ".join(map(str, n.get("aliases") or [])),
+                               ", ".join(map(str, n.get("source_ids") or [])),
+                               str(len(n.get("evidence") or []))]))
+    (out / "nodes.tsv").write_text("\n".join(ntsv) + "\n", encoding="utf-8")
+    etsv = ["id\tsource\tsource_name\ttype\ttarget\ttarget_name\tstrength\tconditions\tevidence"]
+    for e in edges:
+        sn = nid_to_node.get(e.get("source"), {}).get("name", e.get("source", ""))
+        tn = nid_to_node.get(e.get("target"), {}).get("name", e.get("target", ""))
+        ev = (e.get("evidence") or [{}])[0]
+        evs = "%s/%s:%s" % (ev.get("source_id", ""), ev.get("paragraph_id", ""), ev.get("quote", ""))
+        etsv.append("\t".join(str(x or "") for x in [e.get("id", ""), e.get("source", ""), sn, e.get("type", ""),
+                                                     e.get("target", ""), tn, e.get("evidence_strength", ""),
+                                                     e.get("conditions", ""), evs.replace("\t", " ")]))
+    (out / "edges.tsv").write_text("\n".join(etsv) + "\n", encoding="utf-8")
+    # readable summary
+    md = ["# 图谱导出摘要", "",
+          "- 节点：%d；有向边：%d；别名/对齐：%d；冲突：%d" % (len(nodes), len(edges), len(graph.get("aliases", [])), len(graph.get("conflicts", []))),
+          "- 文件：graph.mmd（Mermaid）、graph.dot（Graphviz）、nodes.tsv、edges.tsv", "",
+          "## 边列表", ""]
+    for e in edges:
+        sn = nid_to_node.get(e.get("source"), {}).get("name", e.get("source", ""))
+        tn = nid_to_node.get(e.get("target"), {}).get("name", e.get("target", ""))
+        md.append("- `%s`: %s --[%s]--> %s（%s）" % (e.get("id"), sn, e.get("type"), tn, e.get("evidence_strength", "")))
+    (out / "graph_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("EXPORT OK: nodes=%d edges=%d -> %s (graph.mmd, graph.dot, nodes.tsv, edges.tsv, graph_summary.md)" %
+          (len(nodes), len(edges), out))
+    return 0
+
+
 def contract_field_names(case):
     names = []
     oc = case.get("output_contract") if isinstance(case, dict) else None
@@ -1654,6 +1901,20 @@ def main():
     p.add_argument("--suggest", type=int, default=0)
     p.add_argument("--out", default=None)
     p.set_defaults(func=cmd_query)
+
+    p = sub.add_parser("update", help="incrementally add new sources, preserving old node/edge IDs")
+    p.add_argument("--graph", required=True)
+    p.add_argument("--index", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--source-id", nargs="*", default=None)
+    p.add_argument("--merge-exact", action="store_true",
+                   help="merge exact multi-word full names across versions; acronyms/short names are never auto-merged")
+    p.set_defaults(func=cmd_update)
+
+    p = sub.add_parser("export", help="export readable graph views (Mermaid/DOT/TSV/Markdown)")
+    p.add_argument("--graph", required=True)
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("result")
     p.add_argument("--case", required=True)

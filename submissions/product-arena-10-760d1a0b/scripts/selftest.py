@@ -103,6 +103,41 @@ def test_json_case(root):
     assert isinstance(result.get("uncertainties"), list), "uncertainties must be a list"
     assert (out / "report.md").exists() and (out / "evidence.jsonl").exists()
 
+    # incremental update: add a third source, preserve old IDs, validate and export
+    idx_ext = json.loads(json.dumps(idx))
+    idx_ext["sources"].append({"source_id": "S3", "title": "Incremental Paper", "doi": "10.1000/incremental",
+                               "authors": ["C. Three"], "license": "test", "file": "incremental.json"})
+    idx_ext["paragraphs"].append({
+        "source_id": "S3", "paragraph_id": "r-1", "section": "Results",
+        "text": "Flux Balance Analysis was evaluated on the Recon3D model and uses the Recon3D model.",
+        "extraction": "json", "record_id": "S3::r-1", "char_len": 86,
+    })
+    write_json(work / "paragraph_index_ext.json", idx_ext)
+    old_node_ids = [n["id"] for n in graph["nodes"]]
+    old_edge_ids = [e["id"] for e in graph["edges"]]
+    run("update", "--graph", work / "graph_seed.json", "--index", work / "paragraph_index_ext.json",
+        "--out", work / "graph_updated.json")
+    updated = json.loads((work / "graph_updated.json").read_text(encoding="utf-8"))
+    assert all(i in [n["id"] for n in updated["nodes"]] for i in old_node_ids), "old node IDs must be preserved"
+    assert all(i in [e["id"] for e in updated["edges"]] for i in old_edge_ids), "old edge IDs must be preserved"
+    assert updated.get("update_log") and updated["update_log"][0]["new_source_ids"] == ["S3"], updated.get("update_log")
+    run("validate", "--graph", work / "graph_updated.json", "--index", work / "paragraph_index_ext.json",
+        "--out", out / "validation_updated.json")
+    val2 = json.loads((out / "validation_updated.json").read_text(encoding="utf-8"))
+    assert val2["pass"] is True, val2
+    run("export", "--graph", work / "graph_updated.json", "--out", work / "export")
+    for fn in ("graph.mmd", "graph.dot", "nodes.tsv", "edges.tsv", "graph_summary.md"):
+        fp = work / "export" / fn
+        assert fp.exists() and fp.stat().st_size > 20, fn
+    # exact multiword full name merge is opt-in; old ID must survive
+    run("update", "--graph", work / "graph_seed.json", "--index", work / "paragraph_index_ext.json",
+        "--out", work / "graph_merged.json", "--merge-exact")
+    gmerged = json.loads((work / "graph_merged.json").read_text(encoding="utf-8"))
+    recs = gmerged["update_log"][0]["merged_nodes"]
+    assert recs and all(r["into"] in old_node_ids for r in recs), recs
+    merged_target = next(n for n in gmerged["nodes"] if n["id"] == recs[0]["into"])
+    assert "S3" in merged_target.get("source_ids", []), merged_target
+
     # tamper detection: an altered quote must fail validation
     bad = json.loads(json.dumps(graph))
     bad["nodes"][0]["evidence"][0]["quote"] = "This sentence is not in the source paragraph."

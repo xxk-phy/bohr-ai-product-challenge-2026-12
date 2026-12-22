@@ -6,7 +6,7 @@
 
 ```
 SKILL.md                 主技能说明（frontmatter + 执行协议 + 数据模型 + 自检）
-scripts/kg_tool.py       纯标准库工具：index / build / validate / query / result
+scripts/kg_tool.py       纯标准库工具：index / build / validate / query / update / export / result
 scripts/selftest.py      离线端到端回归测试（JSON/JATS、别名冲突、篡改校验、文本/路径查询）
 references/schema.md     节点与关系类型、证据规则、评分维度对照
 examples/demo_case.md    最小输入/输出示例（仅示意，不是正式答案）
@@ -28,6 +28,8 @@ python /skills/weekly-skill/scripts/kg_tool.py index --input /input --out /app/w
 python /skills/weekly-skill/scripts/kg_tool.py build --index /app/work/paragraph_index.json --out /app/work/graph_seed.json
 # 生成/复核最终 graph.json 与 queries.json 后：
 python /skills/weekly-skill/scripts/kg_tool.py validate --graph /app/output/graph.json --index /app/work/paragraph_index.json --out /app/output/validation.json
+python /skills/weekly-skill/scripts/kg_tool.py update --graph /app/output/graph.json --index /app/work/paragraph_index_new.json --out /app/output/graph_updated.json
+python /skills/weekly-skill/scripts/kg_tool.py export --graph /app/output/graph.json --out /app/output/graph_views
 python /skills/weekly-skill/scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --validation /app/output/validation.json --out /app/output
 
 # 本地回归（不需要输入数据或网络）
