@@ -1,0 +1,58 @@
+# 图谱 Schema 与评分点对照
+
+## 1. 节点类型
+
+| type | 含义 | 典型证据 |
+|---|---|---|
+| Method | 方法、模型、算法、检测/分析流程 | 方法段落中作者使用的名称 |
+| Material | 材料、化合物、药物、细胞/蛋白/基因等研究对象 | 原文中的物质或生物实体 |
+| Task | 预测、分类、检测、分割等任务 | 任务描述句 |
+| Metric | 指标或测量结果 | 指标定义或结果句 |
+| Species | 物种、人群、样本来源 | 样本人群/物种描述 |
+| Dataset | 数据集、队列、数据库、基准 | 数据/队列段落 |
+| Conclusion | 作者明确陈述的结论 | “we found/showed...”句 |
+| Person | 在正文/元数据中明确出现的人物 | 作者或研究者 |
+| Other | 其他有原文依据的实体 | 原文短引 |
+
+## 2. 关系类型（有向）
+
+- `uses`：A 使用/采用 B；A 是主体，B 是被用工具/方法/材料。
+- `evaluated_on`：A 在 B 上评估/测试/验证；B 是数据、队列、材料或样本。
+- `outperforms`：A 优于 B；方向 A→B，必须有比较结果原文。
+- `compares_with`：A 与 B 被比较；不暗示优劣。
+- `supports`：A 支持 B；不要把同向叙述或背景引用当成支持。
+- `contradicts`：A 与 B 矛盾/相反；注意条件与对象是否同一。
+- `associated_with`：A 与 B 相关；必须标为间接证据，不能推出因果。
+- `is_a`：A 是 B 的一种/一项。
+- `part_of`：A 是 B 的一部分。
+- `measured_by`：A 由 B 指标测量。
+- `mentions`：仅表示文本提及/共现；正式论证尽量少用，不能用它冒充关系证据。
+
+每条边必须包含：`id`、`source`、`target`、`type`、`direction`、`claim`、`conditions`、`evidence[{source_id,paragraph_id,quote,section}]`、`evidence_strength(direct/indirect/uncertain)`、`source_ids`。
+
+## 3. 证据与定位
+
+- `source_id`：每篇独立论文的稳定 ID，与 `sources` 中一致；两篇不共享 DOI。
+- `paragraph_id`：组织方 JATS 段落 ID。没有正式 ID 时使用索引派生 ID 并在 uncertainties 说明；不能冒充 PDF 页码。
+- `quote`：原段落中的逐字连续子串，建议 ≤280 字符；禁止改写、拼接或加省略号。
+- `evidence_strength`：`direct`（原文直接陈述）/`indirect`（需推理或转述）/`uncertain`（不能确定或存在冲突）。
+- 合并节点需有 `aliases` 中的 `decision:"merge"` 与依据；不能合并的写入 `conflicts` 并保持独立。
+
+## 4. 评分维度对应
+
+| 评分维度 | 分值 | 本 Skill 的对应设计 | 交付证据位置 |
+|---|---:|---|---|
+| 实际效果 | 40 | 两篇独立来源；实体/关系/别名/冲突/证据；≥3 个查询 | graph.json、queries.json、result.json |
+| 使用增益 | 25 | 固定四步流程（index→graph→validate→query）减少漏读、错配与证据返工 | validation.json、report.md、changes |
+| 创新增益 | 15 | 别名与同名异物分离、条件/证据强度字段、可回查短引 | aliases、conflicts、evidence |
+| 可靠体验 | 10 | 缺文件/解析失败/无结果/字段歧义均保留 partial 与原因 | uncertainties、status、validation |
+| 生态贡献 | 10 | SKILL.md、schema、脚本、最小示例、README/SUBMISSION | 本包及 GitHub |
+
+## 5. 常见错误（validate 会拦截）
+
+- 引用了索引中不存在的 `paragraph_id` 或 `source_id`。
+- `quote` 被改写、超出段落、带省略号或不足以定位。
+- 把共同出现写成 `supports` / `outperforms`；把 `associated_with` 当因果。
+- 同一缩写跨篇直接合并；只合并同名节点但未写 `aliases`。
+- 只有 `no_result` 但未说明边界；查询不是 3 个或没有 `executed:true`。
+- 把第一篇的 DOI/title 复制给第二篇；把两篇数值/样本合成一个结论。
