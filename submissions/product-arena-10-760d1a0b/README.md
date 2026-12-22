@@ -7,6 +7,7 @@
 ```
 SKILL.md                 主技能说明（frontmatter + 执行协议 + 数据模型 + 自检）
 scripts/kg_tool.py       纯标准库工具：index / build / validate / query / result
+scripts/selftest.py      离线端到端回归测试（JSON/JATS、别名冲突、篡改校验、文本/路径查询）
 references/schema.md     节点与关系类型、证据规则、评分维度对照
 examples/demo_case.md    最小输入/输出示例（仅示意，不是正式答案）
 README.md                安装、使用、限制与维护说明
@@ -28,6 +29,9 @@ python /skills/weekly-skill/scripts/kg_tool.py build --index /app/work/paragraph
 # 生成/复核最终 graph.json 与 queries.json 后：
 python /skills/weekly-skill/scripts/kg_tool.py validate --graph /app/output/graph.json --index /app/work/paragraph_index.json --out /app/output/validation.json
 python /skills/weekly-skill/scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --validation /app/output/validation.json --out /app/output
+
+# 本地回归（不需要输入数据或网络）
+python scripts/selftest.py
 ```
 
 `build` 生成的是高召回草稿，正式提交前执行 Agent 必须按 `SKILL.md` 第 2–3 节逐段核对；`validate` 只验证证据可回查和结构完整，不替代语义判断。

@@ -130,9 +130,11 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 
 可运行：
 ```
-python /skills/weekly-skill/scripts/kg_tool.py query --graph /app/output/graph.json --entity "N1" --out /app/work/query_sample.json
+python /skills/weekly-skill/scripts/kg_tool.py query --graph /app/output/graph.json --entity "N1" --depth 1 --out /app/work/query_sample.json
+python /skills/weekly-skill/scripts/kg_tool.py query --graph /app/output/graph.json --text "GraphProbe cohort" --depth 1 --out /app/work/query_text.json
+python /skills/weekly-skill/scripts/kg_tool.py query --graph /app/output/graph.json --path "GraphProbe" "PathNet" --out /app/work/query_path.json
 ```
-脚本帮助生成子图与证据；最终 `queries.json` 仍要由你核对答案与证据。
+脚本帮助生成子图与证据；最终 `queries.json` 仍要由你核对答案与证据。`--text` 按名称/别名/证据文本匹配并可选 `--depth` 扩展邻居；`--path` 返回两实体间的有证据最短路径，若无路径要如实写 `no_result`。
 
 ## 4. 输出文件与 result.json
 
@@ -171,20 +173,25 @@ python scripts/kg_tool.py build --index /app/work/paragraph_index.json --out /ap
 # 3) 校验最终图谱：证据短引必须逐字出现在对应段落
 python scripts/kg_tool.py validate --graph /app/output/graph.json --index /app/work/paragraph_index.json --out /app/output/validation.json
 
-# 4) 查询某个实体/来源/关系或生成建议查询
-python scripts/kg_tool.py query --graph /app/output/graph.json --entity "N1"
+# 4) 查询某个实体/来源/关系、文本检索或路径查询
+python scripts/kg_tool.py query --graph /app/output/graph.json --entity "N1" --depth 1
+python scripts/kg_tool.py query --graph /app/output/graph.json --text "GraphProbe cohort" --depth 1
+python scripts/kg_tool.py query --graph /app/output/graph.json --path "GraphProbe" "PathNet"
 python scripts/kg_tool.py query --graph /app/output/graph.json --suggest 3
 
-# 5) 生成 result.json、evidence.jsonl、report.md 的骨架（仍需你复核并补全 output_contract）
+# 5) 生成 result.json、evidence.jsonl、report.md（仍需你复核并补全 output_contract）
 python scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --out /app/output --index /app/work/paragraph_index.json
+
+# 6) 本地回归测试（无需联网；验证 JSON/JATS 索引、别名冲突、校验与查询）
+python scripts/selftest.py
 ```
 
 脚本输出错误时先读 `/app/output/validation.json` 的 `errors`，回到原文修正，不要把错误藏到 `text` 中。若 `case.json` 或材料缺失，创建诚实的 partial 结果并写明原因；若文件不是 JSON/文本，不要猜内容。
 
 ## 6. 自动化校验规则（validate 会检查）
 
-- `errors`（必须清零）：节点/边缺证据；引用的 `source_id`/`paragraph_id` 不存在；`quote` 不是该段原文的逐字子串或过短；边端点不存在；关系类型不在允许表；查询数 <3 或 `executed` 非 true；跨篇节点没有 `aliases`/`conflicts` 记录；无 `case/output` 文件。
-- `warnings`（写入 uncertainties）：节点数/边数偏少；没有覆盖 2 个来源；查询没有跨篇或冲突类；某来源没有实质边；存在疑似泛词节点。
+- `errors`（必须清零）：节点/边缺证据；引用的 `source_id`/`paragraph_id` 不存在；`quote` 不是该段原文的逐字子串或过短；节点/边/别名/冲突的证据来源不在其 `source_ids` 中；边端点不存在或自环；关系类型不在允许表；查询数 <3、`query_id` 重复或 `executed` 非 true；跨篇节点没有 `aliases` 记录；两篇独立来源错误共用同一 DOI；别名/冲突证据无法回查；覆盖不足两篇来源。
+- `warnings`（写入 uncertainties）：节点数/边数偏少；没有覆盖 2 个来源；查询没有跨篇或冲突类；某来源没有实质边；原句含条件线索但 `conditions` 为空；冲突缺 evidence；存在疑似泛词节点。
 - 校验只证明“证据可回查”，不替代语义判断：你必须自己核对关系方向、条件、缩写扩展和作者转述边界。
 
 ## 7. 最小示例（仅示意，不要冒充正式答案）

@@ -24,12 +24,12 @@ python scripts/kg_tool.py result --case input/case.json --graph work/graph_seed.
 ## 合成输出摘要
 
 - `sources`: 2（S1、S2 分别来自两个独立文件）
-- `nodes`: 11（如 GraphProbe[Method, S1]、PathNet[Method, S1]、TCGA-LUAD[Dataset, S1]、Gradient Projection[Method, S2]、Flux Balance Analysis[Method, S2]）
-- `edges`: 5（`GraphProbe --outperforms--> PathNet`、`GraphProbe --evaluated_on--> ...`、`Gradient Projection --outperforms--> Flux Balance Analysis` 等）
-- `aliases`: 5（同篇来源内 GraphProbe/GP 等）
+- `nodes`: 9（如 GraphProbe[Method, S1]、PathNet[Method, S1]、TCGA-LUAD[Dataset, S1]、Gradient Projection[Method, S2]、Flux Balance Analysis[Method, S2]）
+- `edges`: 5（`GraphProbe --outperforms--> PathNet`、`GraphProbe --is_a--> graph-based ranking method`、`Gradient Projection --outperforms--> Flux Balance Analysis` 等）
+- `aliases`: 4（同篇来源内 GraphProbe/GP 等）
 - `conflicts`: 1（GP 在两篇来源中分别指 GraphProbe 与 Gradient Projection，保持独立）
 - `queries`: 3（均带 `executed:true`、答案、证据与边界说明）
-- `validation`: `pass:true, errors:0, warnings:0`
+- `validation`: `pass:true, errors:0, warnings:0`（可用 `python scripts/selftest.py` 重新验证）
 
 ## 正式案例检查要点
 

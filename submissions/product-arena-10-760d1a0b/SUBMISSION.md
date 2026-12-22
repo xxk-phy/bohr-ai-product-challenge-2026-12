@@ -5,10 +5,11 @@
 文献知识图谱任务不是“把两篇 PDF 丢进通用摘要器”。组织方会提供两篇来源独立的论文材料，要求抽取实体与有向关系，把每条实质结论绑定到 JATS 段落 ID 和逐字原文短引，处理跨篇别名和同名异物，并用至少 3 个真实查询证明图谱可查。通用学术 Agent 容易犯三类错：把两篇的 DOI/作者/队列混在一起；只有节点没有可回查证据；把共现或背景引用写成支持/优于关系。
 
 `literature-kg-evidence` 把上述易错点变成固定流程和可执行校验：
-- `index`：按材料清单把不同来源的段落独立映射到 `source_id + paragraph_id + section`，不混用两篇元数据。
-- `build`：生成高召回实体/关系/别名/冲突草稿，并写入 3 个可执行查询；正式提交前由 Agent 按规则逐条核对。
-- `validate`：检查每个节点/边的 `source_id`、`paragraph_id`、逐字短引、关系方向、证据强度与查询完整性。
-- `query` / `result`：支持按实体/关系检索，并输出 `result.json`、`queries.json`、`evidence.jsonl`、`report.md`。
+- `index`：按材料清单把不同来源的段落独立映射到 `source_id + paragraph_id + section`，不混用两篇元数据；JATS/NXML 用 ElementTree 解析并保留 `p id`/章节/自身 front matter 元数据，解析失败才回退正则。
+- `build`：生成高召回实体/关系/别名/冲突草稿，记录条件短语线索与关系方向，并写入 3 个可执行查询；正式提交前由 Agent 按规则逐条核对。
+- `validate`：检查每个节点/边/别名/冲突的 `source_id`、`paragraph_id`、逐字短引、来源一致性、关系方向、证据强度与查询完整性；重复 DOI、篡改短引、错误来源都会报错。
+- `query` / `result`：支持实体/类型/来源/关系过滤、文本检索、邻居扩展、两实体最短路径，并输出 `result.json`、`queries.json`、`evidence.jsonl`、`report.md`。
+- `selftest.py`：离线端到端回归测试，覆盖两篇 JSON、JATS XML 命名空间、别名冲突、篡改短引拦截、文本/路径查询和 `output_contract` 字段填充。
 
 ## 好作品：设计与创新
 
@@ -20,7 +21,7 @@
 
 ## 好效果：交付与验证
 
-- 合成案例（两篇来源、同缩写 GP 指向不同全称）已跑通全流程：`INDEX OK sources=2 paragraphs=6`；`BUILD OK nodes=11 edges=5 aliases=5 conflicts=1`；`validate pass=true errors=0 warnings=0`；`RESULT OK` 生成全套产物。
+- 离线回归 `scripts/selftest.py` 已通过：两篇 JSON 案例生成 9 节点/5 边/4 别名/1 同名缩写冲突，`validate pass=true errors=0 warnings=0`；JATS 命名空间案例正确保留 `p-1`/`p-2`、章节 `Methods` 与自身标题/DOI/作者；篡改短引的负例被校验拦截；文本检索与最短路径查询返回证据。
 - 校验不是“跑完就算”：`validate` 逐条比对 quote 是否为所属段落的连续子串、source/paragraph 是否存在、节点/边类型是否合法、别名是否指向有效节点、冲突是否保留独立实体、查询是否≥3 且带答案和证据。
 - 与通用 Skill 的区别：本包按官方 `task.md` 的输入约定、段落定位和评分维度（实际效果 40 / 使用增益 25 / 创新增益 15 / 可靠体验 10 / 生态贡献 10）逐项落地，而不是把通用学术回复换标题。
 - 局限透明：自动 build 是启发式草稿，正式效果依赖执行 Agent 逐段核对；本包不编造基准分数，不包含正式案例答案，也不做 PDF 页码猜测。

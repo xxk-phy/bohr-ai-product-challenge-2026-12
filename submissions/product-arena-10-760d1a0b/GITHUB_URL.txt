@@ -1,2 +1,2 @@
-https://github.com/xxk-phy/bohr-ai-product-challenge-2026-12
 https://github.com/xxk-phy/bohr-ai-product-challenge-2026-12/tree/main/submissions/product-arena-10-760d1a0b
+SKILL.md
