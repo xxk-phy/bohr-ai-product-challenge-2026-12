@@ -768,7 +768,7 @@ def clean_rel_phrase(s, role="subject"):
     s = re.sub(r"^(?:in|on|at|with|from|by|for|to|as|of|while|whereas|and|or|but|the|a|an)\s+",
                "", s, flags=re.I)
     s = re.split(r"\s+(?:on|in|at|with|from|by|for|during|under|across|among|versus|vs\.?|into|onto|to|"
-                 r"that|which|using|via|through|based on|followed by|leading to|resulting in)\s+",
+                 r"toward|towards|ultimately|through|that|which|using|via|based on|followed by|leading to|resulting in)\s+",
                  s, maxsplit=1, flags=re.I)[0]
     s = s.strip(" .,;:")
     if len(s) < 2 or len(s.split()) > 7:
@@ -1098,8 +1098,9 @@ def build_graph_from_index(idx):
         if not name:
             return None
         if ntype == "Conclusion" and (
-                len(name.split()) > 6 or
-                re.match(r"^(?:we|our|this|these|those|report|reports|show|shows|find|finds|demonstrate|observe|"
+                "," in name or ";" in name or len(name.split()) > 6 or
+                re.match(r"^(?:we|our|this|these|those|moreover|furthermore|overall|together|thus|hence|here|in|"
+                         r"report|reports|show|shows|find|finds|demonstrate|demonstrates|demonstrated|observe|"
                          r"conclude|suggest|use|evaluate|test|train|compare|provide|include|yield)\b", name, re.I)):
             return None
         # Trim trailing generic type words only for distinctive named entities
@@ -1240,7 +1241,7 @@ def build_graph_from_index(idx):
                 add_alias_record(n["id"], ab, full, sid, p, quote, "merge")
         for m in acronym_re.finditer(txt):
             ab = m.group(1)
-            if ab in STOP_ACRONYMS or len(ab) < 2 or ab.isdigit():
+            if ab in STOP_ACRONYMS or len(ab) < 3 or ab.isdigit():
                 continue
             if re.match(r"^[A-Za-z]?\d+$", ab):
                 continue
@@ -1287,6 +1288,8 @@ def build_graph_from_index(idx):
     end_re = r"(?=[;]|\.(?:\s|$)|$)"
     rel_patterns = [
         (re.compile(r"(.{2,70}?)\s+(?:outperform(?:ed|s)?|is superior to|were superior to|better than|improved over)\s+(.{2,70}?)" + end_re, re.I), "outperforms", "direct"),
+        (re.compile(r"(.{2,70}?)\s+(?:had|showed|achieved|yielded|obtained|gave|demonstrated)\s+(?:a\s+|an\s+)?(?:significantly\s+)?(?:higher|better|greater|improved|superior)\s+(?:[A-Za-z0-9-]+\s+){0,3}than\s+(.{2,70}?)" + end_re, re.I), "outperforms", "direct"),
+        (re.compile(r"(.{2,70}?)\s+(?:is|are|was|were)\s+(?:significantly\s+)?(?:higher|better|greater|superior)\s+than\s+(.{2,70}?)" + end_re, re.I), "outperforms", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:compared with|compared to|versus|vs\.?)\s+(.{2,70}?)" + end_re, re.I), "compares_with", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:supports?|is consistent with|were consistent with|confirms?)\s+(.{2,70}?)" + end_re, re.I), "supports", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:contradicts?|is inconsistent with|were inconsistent with|conflicts? with)\s+(.{2,70}?)" + end_re, re.I), "contradicts", "direct"),
@@ -1296,11 +1299,12 @@ def build_graph_from_index(idx):
         (re.compile(r"(.{2,70}?)\s+(?:is|are)\s+(?:part of|a component of)\s+(.{2,70}?)" + end_re, re.I), "part_of", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:was|were)\s+associated with\s+(.{2,70}?)" + end_re, re.I), "associated_with", "indirect"),
         (re.compile(r"(.{2,70}?)\s+(?:was|were)\s+(?:measured|quantified|assessed)\s+by\s+(.{2,70}?)" + end_re, re.I), "measured_by", "direct"),
+        (re.compile(r"(.{2,70}?)\s+(?:achieved|showed|exhibited|yielded|obtained|reported|reached|gave)\s+(?:an?\s+|the\s+)?(?:(?:overall|mean|average|average|balanced|macro-averaged|macro-averaged|weighted|class-specific|high|good|excellent|predictive|strong|moderate)\s+){0,3}((?:accuracy|AUC|AUROC|AUPRC|F1(?:-score)?|recall|precision|sensitivity|specificity|RMSE|MAE))\b", re.I), "measured_by", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:uses?|employs?|applies?)\s+(.{2,70}?)" + end_re, re.I), "uses", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:was|were|is|are)\s+(?:trained|validated|tested|evaluated|benchmarked|assessed)\s+(?:on|in|using|against)\s+(.{2,70}?)" + end_re, re.I), "evaluated_on", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:was|were|is|are)\s+(?:derived|obtained|extracted|collected|adapted)\s+from\s+(.{2,70}?)" + end_re, re.I), "derived_from", "direct"),
         (re.compile(r"(.{2,70}?)\s+(?:is|are|was|were)\s+based on\s+(.{2,70}?)" + end_re, re.I), "derived_from", "direct"),
-        (re.compile(r"(.{2,70}?)\s+(?:predicts?|predicted|classifies?|classified|detects?|detected|estimates?|estimated)\s+(.{2,70}?)" + end_re, re.I), "predicts", "direct"),
+        (re.compile(r"(.{2,70}?)\s+(?:(?:can|could|may|might|will|would)\s+)?(?:predicts?|predicted|classifies?|classified|detects?|detected|estimates?|estimated)\s+(.{2,70}?)" + end_re, re.I), "predicts", "direct"),
     ]
     for p in paras:
         sid = p["source_id"]
@@ -1315,12 +1319,29 @@ def build_graph_from_index(idx):
                         n["evidence"] = [{"source_id": sid, "paragraph_id": p["paragraph_id"], "quote": q, "section": p.get("section", "")}]
             for rx, rtype, strength in rel_patterns:
                 for m in rx.finditer(sent):
+                    raw_a = m.group(1)
                     raw_b = m.group(2)
+                    # Reject clause-sized / reporting-subject regex captures such as
+                    # "Recent studies have ... to estimate" or "Exploring X to estimate".
+                    if re.match(r"^\s*(?:to|exploring|using|employing|applying|evaluating|testing|training|comparing|"
+                                r"developing|proposing|performing|conducting|assessing|observing|finding|showing|"
+                                r"reporting|recent|several|many|some|most|previous|earlier|current|these|those|this|"
+                                r"our|we|studies|researchers|authors|here|there|and|ultimately|towards?|through|moving|"
+                                r"via|across|after|before|during|under|over|between|although|though|while|whereas)\b", raw_a, re.I):
+                        continue
+                    if re.search(r"\b(?:have|has|had|was|were|been|can|could|will|would|may|might|should)\b", raw_a, re.I):
+                        continue
+                    if re.search(r"\bto\s*$", raw_a, re.I) or len(raw_a.split()) > 12:
+                        continue
                     a = clean_rel_phrase(m.group(1), role="subject")
                     b = clean_rel_phrase(raw_b, role="object")
                     if not a or not b or norm_key(a) == norm_key(b):
                         continue
                     if re.match(r"^(?:we|our|this|these|it|they|there|the results?|results?|the study|study)$", a, re.I):
+                        continue
+                    if norm_key(a) in COMMON_PHRASE_STOP or norm_key(a) in GENERIC_MERGE_STOP:
+                        continue
+                    if re.match(r"^(?:the\s+)?(?:model|models|method|methods|approach|approaches|algorithm|algorithms|system|systems|analysis|dataset|datasets|data|study|studies|paper|authors?|researchers?)$", a, re.I):
                         continue
                     if re.match(r"^(?:applied|used|evaluated|compared|tested|trained|developed|proposed|performed|conducted|assessed|observed|found|showed|reported)\b", a, re.I):
                         continue
@@ -1415,12 +1436,28 @@ def build_graph_from_index(idx):
         (re.compile(r"\b(?:derived|obtained|extracted|collected|adapted)\s+from\b", re.I), "derived_from", "direct"),
         (re.compile(r"\b(?:predicts?|predicted|classifies?|classified|detects?|detected|estimates?|estimated)\b", re.I), "predicts", "direct"),
     ]
+    pair_gap_stop = {
+        "the", "a", "an", "of", "for", "and", "or", "to", "in", "on", "with", "by",
+        "using", "via", "from", "as", "at", "is", "are", "was", "were", "be", "been",
+        "that", "which", "who", "its", "their", "this", "these", "those", "such",
+        "than", "then", "also", "can", "may", "might", "will", "would", "should",
+        "could", "has", "have", "had", "models", "model", "methods", "method",
+        "algorithms", "algorithm", "classifiers", "classifier", "frameworks",
+        "framework", "tools", "tool", "networks", "network", "datasets", "dataset",
+        "databases", "database", "features", "feature", "values", "value",
+    }
     for p in paras:
         sid = p["source_id"]
         for sent in split_sentences(p["text"]):
+            # Aim/gerund openings ("Exploring X to estimate Y") do not assert a
+            # relation between X and Y; skip them in the proximity pass.
+            if re.match(r"^\s*(?:exploring|using|employing|applying|evaluating|testing|training|"
+                        r"comparing|developing|proposing|investigating|assessing|to)\b", sent, re.I):
+                continue
             occ = []
             for low_s, surface, nid in surface_by_source.get(sid, []):
-                for mm in re.finditer(r"(?<![A-Za-z0-9])" + re.escape(surface) + r"(?![A-Za-z0-9])", sent, re.I):
+                pat = r"(?<![A-Za-z0-9\u2013\u2014-])" + re.escape(surface) + r"(?![A-Za-z0-9\u2013\u2014-])"
+                for mm in re.finditer(pat, sent, re.I):
                     occ.append((mm.start(), mm.end(), nid))
             if len(occ) < 2:
                 continue
@@ -1450,6 +1487,18 @@ def build_graph_from_index(idx):
                             continue
                         if len(gap.strip().split()) > 8:
                             break
+                        # The cue's grammatical subject must be the left entity,
+                        # not a longer noun phrase that happens to start with it.
+                        pre_raw = gap[:cm.start()]
+                        pre = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", pre_raw)
+                        pre_toks = [t for t in re.findall(r"[A-Za-z][A-Za-z0-9-]*", pre)
+                                    if t.lower() not in pair_gap_stop]
+                        if pre_toks:
+                            # Passive clauses often place the cue after "when/after/..."
+                            # (e.g., "retained ... when evaluated on Y").
+                            active_cue = rtype in ("uses", "predicts", "outperforms", "supports", "contradicts")
+                            if active_cue or not re.search(r"\b(?:when|while|after|before|if|once)\s*$", pre_raw, re.I):
+                                continue
                         if rtype in ("compares_with", "associated_with") and any(
                                 e.get("source") == nj and e.get("target") == ni and e.get("type") == rtype
                                 for e in edges):
@@ -2628,7 +2677,7 @@ def build_report(case_id, graph, queries, index=None, status="ok", warnings=None
     else:
         lines.append("- 未记录明确冲突；同名异物/缩写歧义仍需按原文核对。")
     lines.append("")
-    lines.append("## 6. 实际查询（至少 3 个）")
+    lines.append("## 6. 实际查询（至少 4 个）")
     if queries:
         for q in queries[:10]:
             lines.append("- **%s** %s" % (q.get("query_id"), q.get("question")))
@@ -2638,7 +2687,7 @@ def build_report(case_id, graph, queries, index=None, status="ok", warnings=None
             if q.get("uncertainties"):
                 lines.append("  - 不确定：%s" % q.get("uncertainties"))
     else:
-        lines.append("- 查询尚未执行，需补齐至少 3 个。")
+        lines.append("- 查询尚未执行，需补齐至少 4 个。")
     lines.append("")
     lines.append("## 7. 边界与不确定性")
     lines.append("- 证据位置使用输入材料中的 JATS 段落 ID；没有 PDF 页码，不使用自建 PDF 页码。")
@@ -2786,6 +2835,18 @@ def cmd_result(args):
     index_obj = None
     if getattr(args, "index", None) and Path(args.index).exists():
         index_obj = load_json(args.index)
+    # Note derived paragraph IDs honestly without downgrading a complete result
+    # to partial solely because the source XML lacked native <p id> attributes.
+    ev_pids = [str(ev.get("paragraph_id") or "") for ev in evidence if isinstance(ev, dict)]
+    derived_n = sum(1 for pid in ev_pids if pid.startswith("derived-"))
+    if derived_n:
+        note = "共有 %d 条证据使用索引派生段落定位（derived-…），因为原输入未提供正式 JATS 段落 ID；派生 ID 仅用于回查原文段落，不等同于 PDF 页码。" % derived_n
+        if note not in uncertainties:
+            uncertainties.append(note)
+    if any(not pid for pid in ev_pids):
+        note2 = "存在未填写 paragraph_id 的证据记录，需按 validation.json 回查补齐。"
+        if note2 not in uncertainties:
+            uncertainties.append(note2)
     audit = build_quality_audit(graph, qlist, validation, index_obj)
     changes = [
         "已运行 index：抽取独立来源和段落索引（不预置答案）",
@@ -2793,7 +2854,7 @@ def cmd_result(args):
         (len(graph.get("nodes", [])), len(graph.get("edges", [])), audit.get("evidence_bindings", 0)),
         "已记录别名/对齐 %d 条、冲突 %d 条、查询 %d 个；每来源均保留独立 source_id" %
         (len(graph.get("aliases", [])), len(graph.get("conflicts", [])), len(qlist)),
-        "已运行 autoquery：Q1-Q3 覆盖实体关系、跨篇对齐与冲突/不确定性，Q4 做来源覆盖审计",
+        "已运行 autoquery：Q1-Q4 覆盖实体关系、跨篇对齐、冲突/不确定性与来源覆盖审计",
         "校验：%s" % (("pass=true, errors=%d, warnings=%d" % (validation.get("error_count", 0), validation.get("warning_count", 0)))
                      if isinstance(validation, dict) and validation.get("pass") else
                      ("存在错误，详见 validation.json" if isinstance(validation, dict) else "未运行/未读取")),
@@ -2914,7 +2975,7 @@ def main():
     p.add_argument("--out", required=True)
     p.set_defaults(func=cmd_build)
 
-    p = sub.add_parser("autoquery", help="recompute 3 evidence-backed queries from the current graph in place")
+    p = sub.add_parser("autoquery", help="recompute 4 evidence-backed queries from the current graph in place")
     p.add_argument("--graph", required=True)
     p.add_argument("--out", default=None)
     p.set_defaults(func=cmd_autoquery)
