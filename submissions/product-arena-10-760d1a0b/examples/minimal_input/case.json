@@ -1,1 +1,8 @@
-ewogICJjYXNlX2lkIjogImV4YW1wbGUtbm90LW9mZmljaWFsLTAwMSIsCiAgImV4YW1wbGVfb25seSI6IHRydWUsCiAgIm5vdGljZSI6ICJTeW50aGV0aWMgbWluaW1hbCBpbnB1dCBmb3IgZGVtb25zdHJhdGluZyB0aGUgaW50ZXJmYWNlOyBub3QgYW4gb2ZmaWNpYWwgY2FzZSBvciBhbnN3ZXIuIiwKICAib3V0cHV0X2NvbnRyYWN0IjogewogICAgInJlcXVpcmVkX2ZpZWxkcyI6IFsiY2FzZV9pZCIsICJzdGF0dXMiLCAiZ3JhcGgiLCAicXVlcmllcyIsICJldmlkZW5jZSIsICJ1bmNlcnRhaW50aWVzIiwgInJlcG9ydCJdCiAgfQp9
+{
+  "case_id": "example-not-official-001",
+  "example_only": true,
+  "notice": "Synthetic minimal input for demonstrating the interface; not an official case or answer.",
+  "output_contract": {
+    "required_fields": ["case_id", "status", "graph", "queries", "evidence", "uncertainties", "report"]
+  }
+}
