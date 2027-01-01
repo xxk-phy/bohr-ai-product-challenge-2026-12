@@ -25,7 +25,7 @@
 ## 好效果：交付与验证
 
 - 离线回归 `scripts/selftest.py` 已通过：两篇 JSON 案例生成 9 节点/7 边/3 别名/1 同名缩写冲突，`validate pass=true errors=0 warnings=0`；JSON 内嵌 JATS XML 包装案例正确保留 `wp-1`/`wp-2` 并把两篇都提到的 GraphGlow 对齐为单节点（`source_ids=["S1","S2"]`、`aliases.decision="merge"`）；JATS 命名空间案例正确保留 `p-1`/`p-2`、章节 `Methods` 与自身标题/DOI/作者；篡改短引/别名证据的负例被校验拦截；文本检索与最短路径查询返回证据；增量更新加入第三篇来源时旧节点/边编号全部保留、`update_log` 记录新增来源、`--merge-exact` 合并多词全称并保留原 ID；export 成功生成 Mermaid/DOT/TSV/Markdown 五种可读文件；`result` 自动读取 validation，`output_contract` 不再把 `string/object/array` 等类型词误当字段名。
-- 真实开放获取 JATS 压力测试（Europe PMC PMC13894283 / PMC13878683 两篇论文，临时下载、不入包）：`run` 成功，`validation pass=true errors=0 warnings=0`，得到约 56 节点/6 边/31 别名/3 条 keep_separate 候选记录，`result.json` 约 163KB；标题、章节、段落 ID、缩写全称（MDS、BDDCS、SMILES、Materials Project 等）被正确保留，错误候选与重复节点已清理。
+- 真实开放获取 JATS 压力测试（Europe PMC PMC13894283 / PMC13878683 两篇论文，临时下载、不入包）：`run` 成功，`validation pass=true errors=0 warnings=0`，得到 55 节点/5 条经原文核对的有向边/31 别名/3 条 keep_separate 候选记录，`result.json` 约 160KB；标题、章节、段落 ID、缩写全称（MDS、BDDCS、SMILES、Materials Project 等）被正确保留，错误候选与重复节点已清理。额外在量子计量与蛋白质预测两对开放论文上做鲁棒性测试，均 `validation pass=true errors=0`（仅因关系边偏少给出可解释的 warning），未出现错误关系边。
 - 合成最小示例 `examples/minimal_input/` 可独立运行，`examples/example_only_result.json` 是实际运行的示意输出并带 `example_only` 标记，不冒充正式案例答案或平台分数。
 - 校验不是“跑完就算”：`validate` 逐条比对 quote 是否为所属段落的连续子串、source/paragraph 是否存在、节点/边类型是否合法、别名是否指向有效节点、冲突是否保留独立实体、查询是否≥3 且带答案和证据。
 - 与通用 Skill 的区别：本包按官方 `task.md` 的输入约定、段落定位和评分维度（实际效果 40 / 使用增益 25 / 创新增益 15 / 可靠体验 10 / 生态贡献 10）逐项落地，而不是把通用学术回复换标题。
