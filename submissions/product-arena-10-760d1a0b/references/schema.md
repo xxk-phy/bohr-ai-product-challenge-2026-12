@@ -26,6 +26,8 @@
 - `is_a`：A 是 B 的一种/一项。
 - `part_of`：A 是 B 的一部分。
 - `measured_by`：A 由 B 指标测量。
+- `predicts`：A 预测/分类/估计 B；方向为模型/方法→目标或性质。
+- `derived_from`：A 来自/基于/提取自 B（数据、模型或方法）；方向为结果/数据→来源。
 - `mentions`：仅表示文本提及/共现；正式论证尽量少用，不能用它冒充关系证据。
 
 每条边必须包含：`id`、`source`、`target`、`type`、`direction`、`claim`、`claim_origin`、`conditions`、`evidence[{source_id,paragraph_id,quote,section}]`、`evidence_strength(direct/indirect/uncertain)`、`source_ids`。
@@ -44,11 +46,11 @@
 
 | 评分维度 | 分值 | 本 Skill 的对应设计 | 交付证据位置 |
 |---|---:|---|---|
-| 实际效果 | 40 | 两篇独立来源；实体/关系/别名/冲突/证据；≥3 个查询 | graph.json、queries.json、result.json |
-| 使用增益 | 25 | 固定四步流程（index→graph→validate→query）减少漏读、错配与证据返工 | validation.json、report.md、changes |
-| 创新增益 | 15 | 别名与同名异物分离、条件/证据强度字段、可回查短引 | aliases、conflicts、evidence |
-| 可靠体验 | 10 | 缺文件/解析失败/无结果/字段歧义均保留 partial 与原因 | uncertainties、status、validation |
-| 生态贡献 | 10 | SKILL.md、schema、脚本、最小示例、README/SUBMISSION | 本包及 GitHub |
+| 实际效果 | 40 | 两篇独立来源；实体/关系/别名/冲突/证据；≥4 个查询（实体关系、跨篇对齐、冲突缺口、来源审计） | graph.json、queries.json、result.json |
+| 使用增益 | 25 | 一键 `run` 管线（index→build→autoquery→validate→result→export）减少漏读、错配、遗漏步骤与证据返工 | validation.json、report.md、changes |
+| 创新增益 | 15 | 别名与同名异物分离、缩写全称升级合并、条件/证据强度字段、可回查短引、keep_separate 候选记录 | aliases、conflicts、evidence |
+| 可靠体验 | 10 | `quality_audit` 逐来源统计/短引校验、缺文件/解析失败/无结果/字段歧义保留 partial 与原因 | quality_audit、uncertainties、status、validation |
+| 生态贡献 | 10 | SKILL.md、schema、脚本、最小示例、README/SUBMISSION、公开仓库 | 本包及 GitHub |
 
 ## 5. 增量更新约定（update）
 
@@ -67,3 +69,12 @@
 - 同一缩写跨篇直接合并；只合并同名节点但未写 `aliases`。
 - 只有 `no_result` 但未说明边界；查询不是 3 个或没有 `executed:true`。
 - 把第一篇的 DOI/title 复制给第二篇；把两篇数值/样本合成一个结论。
+
+## 7. 质量审计字段（result.json 的 quality_audit）
+
+- `per_source`：每个 `source_id` 的节点数、边数、证据数，便于核对两篇是否均有实质内容。
+- `node_types`：节点类型分布（Method/Material/Task/Metric/Species/Dataset/Conclusion/Person/Other）。
+- `relationship_types`：边类型分布。
+- `evidence_bindings`：节点/边绑定证据总数与未绑定数量。
+- `quote_checks`：全部证据短引与对应段落原文的完全子串匹配检查结果（matched/total）。
+- `alias_decisions`：merge/candidate/keep_separate 数量汇总，配合 `aliases`/`conflicts` 复核跨篇对齐决策。
