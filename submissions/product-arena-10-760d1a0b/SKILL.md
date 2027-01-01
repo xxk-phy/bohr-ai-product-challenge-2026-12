@@ -1,6 +1,6 @@
 ---
 name: literature-kg-evidence
-description: 从科研论文材料构建可核验的文献知识图谱：抽取实体与有向关系、绑定独立 source_id/paragraph_id/原文短引、处理跨篇别名对齐与同名冲突、执行至少 3 个可回查查询并输出 result.json。用于“文献知识图谱构建”“Reading 15”“实体关系抽取”“证据绑定”“科研论文图谱”“跨篇对齐”等任务。
+description: 从科研论文材料构建可核验的文献知识图谱：一条命令完成索引、实体与有向关系抽取、证据绑定、跨篇别名对齐与同名冲突、至少 4 个可回查查询、严格校验和质量审计，输出 result.json 与配套文件。用于“文献知识图谱构建”“Reading 15”“实体关系抽取”“证据绑定”“科研论文图谱”“跨篇对齐”等任务。
 ---
 
 # 文献知识图谱构建 Skill（证据优先版）
@@ -10,38 +10,23 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 ## 0. 运行协议（评测时最高优先级）
 
 1. 先读 `/input/task.md` 和 `/input/case.json`：记下 `case_id`、`output_contract` 全部必填字段、材料路径和题面约束。
-2. 先跑索引脚本（不提交任何预先写好的答案）：
+2. **首选：一条命令跑完整个管线**（不提交任何预先写好的答案，全部从输入现场生成）：
    ```
-   python /skills/weekly-skill/scripts/kg_tool.py index --input /input --out /app/work
+   python /skills/weekly-skill/scripts/kg_tool.py run --input /input --out /app/output --work /app/work
    ```
-   得到 `/app/work/paragraph_index.json`：每个段落的 `record_id`、`source_id`、`paragraph_id`、`section`、`text`。**所有段落定位以这个索引和原始输入为准；没有 JATS 段落 ID 时只能用派生 ID 并写明不确定性，不能把自建页面编号说成 PDF 页码。**
-3. 阅读 `paragraph_index.json` 和所有原始材料；用 `kg_tool.py build` 生成初始图谱草稿：
-   ```
-   python /skills/weekly-skill/scripts/kg_tool.py build --index /app/work/paragraph_index.json --out /app/work/graph_seed.json
-   ```
-   草稿只是高召回起点，必须逐段人工/模型复核：删除泛词与未见实体，补足至少 2 篇材料的实体/关系/证据，修改关系方向或类型。工具会保守地按“相同专名全称且类型兼容”对齐跨篇节点（在 `aliases` 写 `decision:"merge"`，各边条件保持独立）；缩写、短名、泛词（如 machine learning）一律不自动合并。
-4. 将最终图谱写为 `/app/output/graph.json`（结构见第 2 节）。若你手动改过节点/边/别名/冲突，先重建查询，让所有查询 ID 指向最终图谱：
-   ```
-   python /skills/weekly-skill/scripts/kg_tool.py autoquery --graph /app/output/graph.json --out /app/output/queries.json
-   ```
-   然后跑严格校验：
-   ```
-   python /skills/weekly-skill/scripts/kg_tool.py validate --graph /app/output/graph.json --index /app/work/paragraph_index.json --queries /app/output/queries.json --out /app/output/validation.json
-   ```
-   把所有 `errors` 清零；`warnings` 在 `uncertainties` 说明。不要伪造 `paragraph_id` 或原文短引。
-5. 直接运行 `kg_tool.py result` 生成 `/app/output/result.json`、`report.md`、`evidence.jsonl`（它会自动读取同目录 `validation.json`，也建议显式传 `--validation`；必须把真实图谱与查询写进去）：
-   ```
-   python /skills/weekly-skill/scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --validation /app/output/validation.json --out /app/output
-   ```
-6. 交付前逐条自检：
+   该命令依次执行 `index -> build -> autoquery -> validate -> result -> export`，直接产出 `/app/output/result.json`、`graph.json`、`queries.json`、`evidence.jsonl`、`validation.json`、`report.md` 和 `graph_views/`。每一步也可单独运行（见第 5 节）。
+3. 读取 `/app/work/paragraph_index.json`、`/app/output/result.json`、`validation.json` 与 `quality_audit`，核对实体/关系是否符合原文语义。`build` 是高召回起点：工具会保守地按“相同专名全称且类型兼容”对齐跨篇节点（在 `aliases` 写 `decision:"merge"`，各边条件保持独立）；缩写、短名、泛词（如 machine learning）一律不自动合并；含逗号说明的缩写如 `MP, release 2025` 也会识别为别名对，但短名/缩写仍不跨篇自动合并。
+4. 如需人工/模型修订：编辑 `/app/output/graph.json` 的 `nodes/edges/aliases/conflicts` 后依次重跑 `autoquery`、`validate`、`result`，让所有查询 ID 指向最终图谱并把错误清零（见第 5 节命令）。不要伪造 `paragraph_id` 或原文短引。`index` 会做全局段落文本哈希去重，避免 `material.json` 重复汇总把同一段写成两篇来源的证据。
+5. 交付前逐条自检：
    - [ ] `result.json` 的 `case_id` 与 `/input/case.json` 一致，`output_contract` 的每个字段存在且非空。
    - [ ] 每篇独立论文有独立 `source_id`，根 DOI/title/authors 只属于第一篇，未套到第二篇。
    - [ ] 每个实质节点和每条边至少有 1 条可验证证据（独立论文 `source_id` + `paragraph_id` + 原文短引），短引是索引原文的逐字子串。
    - [ ] 没有把共现、综述转述、常识补全或模型推测写成直接关系；每边写明方向、证据强度与适用条件（如有）。
-   - [ ] 至少 3 个实际查询，包含结果子图/节点/边、支撑证据，以及无法确定或信息不足之处。
+   - [ ] 至少 4 个实际查询（默认 Q1 实体关系、Q2 跨篇合并/候选、Q3 冲突与不确定性、Q4 来源覆盖审计），包含结果子图/节点/边、支撑证据，以及无法确定或信息不足之处。
    - [ ] 有跨篇对齐记录：明确哪些合并、哪些只是候选、哪些绝不能合并（同名异物、缩写冲突、条件/样本不同）。
    - [ ] 未报告项写“材料未提供”，源内/跨源冲突显式保留，不把不同论文的条件、样本或数值合成一个结论。
    - [ ] 输入有缺失、解析失败或字段歧义时，在 `uncertainties` 逐条说明并保留部分结果，不静默丢弃。
+   - [ ] `validation.json` 的 `errors` 为零、`pass=true`；`quality_audit` 已写入 `result.json`（逐来源统计、类型分布、证据绑定、短引完全匹配检查）。
 
 ## 1. 输入识别与来源隔离
 
@@ -66,7 +51,7 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
      "notes":"可选：定义/边界"}
   ],
   "edges": [
-    {"id":"E1","source":"N1","target":"N2","type":"uses|evaluated_on|outperforms|compares_with|supports|contradicts|associated_with|is_a|part_of|measured_by|mentions",
+    {"id":"E1","source":"N1","target":"N2","type":"uses|evaluated_on|outperforms|compares_with|supports|contradicts|associated_with|is_a|part_of|measured_by|predicts|derived_from|mentions",
      "direction":"source_to_target","claim":"作者直接陈述/支持/比较/矛盾等关系的短句概括",
      "claim_origin":"author_claim|cited_restatement|background|unknown",
      "conditions":"适用条件、样本、剂量、时间窗等；无则空字符串",
@@ -92,7 +77,7 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 硬性规则：
 1. 节点名必须真的出现在其证据短引/原文段落中；不把模型常识补出的概念当节点。
 2. 每条实质边必须有独立 `source_id`、`paragraph_id` 和原文短引；方向按原文。`evidence_strength`：作者原文直接证明为 `direct`；需要推断/转述为 `indirect`；不能确定或冲突为 `uncertain`。`claim_origin` 区分 `author_claim`（作者自述）、`cited_restatement`（他人转述）、`background`（背景综述）、`unknown`；转述/背景不得标成 direct。不要把 `associated_with` 自动降级或升级成因果。
-3. 关系类型只用 `uses`（使用/采用）、`evaluated_on`（在某个数据/材料/样本上评价）、`outperforms`（优于/超过）、`compares_with`（与…比较）、`supports`（支持/一致）、`contradicts`（矛盾/相反）、`associated_with`（相关，非因果）、`is_a`（类型）、`part_of`（部分）、`measured_by`（用某指标测量）、`mentions`（仅共现/提及）。若原文关系不明确，宁可不建边，放到 `uncertainties` 或 `conflicts`。
+3. 关系类型只用 `uses`（使用/采用）、`evaluated_on`（在某个数据/材料/样本上评价）、`outperforms`（优于/超过）、`compares_with`（与…比较）、`supports`（支持/一致）、`contradicts`（矛盾/相反）、`associated_with`（相关，非因果）、`is_a`（类型）、`part_of`（部分）、`measured_by`（用某指标测量）、`predicts`（预测/分类）、`derived_from`（来自/基于某数据或方法）、`mentions`（仅共现/提及）。若原文关系不明确，宁可不建边，放到 `uncertainties` 或 `conflicts`。
 4. 同一对象跨篇处理：先在每篇内独立建节点；只有两篇中明确出现**同一全称/同一化合物标识/同一 DOI 对象**且没有冲突时，才可合并为同一 canonical 节点，并在 `aliases` 记录 `decision:"merge"` 及依据。仅缩写相同但全称不同、或同名但样本/物种/材料不同，必须保持不同节点并写入 `conflicts`（`same_acronym_different_expansion` / `different_sample` / `different_condition`）。通用词（如 "model"、"method"、"dataset"）不得仅因字面相同合并。
 5. 不要把两篇论文的数值结果、样本量、条件合并成单一结论。每条结论保留 `source_ids`；跨篇结论只能写“两篇分别报告……”，并分别附证据。
 6. 每篇至少保留若干实质节点和边，但宁可少而准，也不堆砌低证据节点。至少覆盖题目强调的四类：实体、关系、别名/冲突、证据绑定查询。
@@ -123,7 +108,7 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 - 至少做一次两篇之间的候选对齐分析：列出 2–5 个候选同一概念或表面相似术语，并逐项给出“合并 / 不合并 / 仅候选”的理由；不要把这一步省略成一句“已对齐”。
 - `build` 的自动合并只限“专名全称完全相同 + 类型兼容”；你要核对 `aliases.decision=="merge"` 是否确实同一对象、是否只是同名异物；若错合，拆回独立节点并改为 `keep_separate`/`conflicts`。通用方法/材料词（如 machine learning）即使同名也保持独立，不因字面相同合并。
 
-### 3.4 查询（至少 3 个，必须真实执行）
+### 3.4 查询（至少 4 个，必须真实执行）
 用最终 `graph.json` 运行查询（可用脚本）并写入 `queries.json`；每个查询必须给出：
 - `question`、`query`（图遍历/过滤表达式或等价说明）、`executed: true`；
 - `result_nodes` / `result_edges`（真实 ID）；
@@ -132,10 +117,11 @@ description: 从科研论文材料构建可核验的文献知识图谱：抽取�
 - `uncertainties`：无法确定或无结果的边界；
 - `status`: ok/partial/no_result。
 
-建议覆盖以下三类，便于评审看到完整性：
-1. 实体/关系查询：某实体与哪些方法/材料/指标相连，方向与条件是什么。
-2. 跨篇查询/对齐查询：两篇共同出现或表面相似的术语，哪些可合并、哪些不能合并、依据是什么。
-3. 冲突/缺口查询：哪些关系是 uncertain、矛盾或材料未报告；没有结果也要如实写 `no_result` 并说明图谱中没有支持边。
+建议覆盖以下四类，便于评审看到完整性：
+1. 实体/关系查询（Q1）：某实体与哪些方法/材料/指标相连，方向与条件是什么。
+2. 跨篇查询/对齐查询（Q2）：两篇共同出现或表面相似的术语，哪些可合并、哪些不能合并、依据是什么。
+3. 冲突/缺口查询（Q3）：哪些关系是 uncertain、矛盾或材料未报告；没有结果也要如实写 `no_result` 并说明图谱中没有支持边。
+4. 来源覆盖审计（Q4）：两篇来源各自贡献了多少节点/边/证据、哪些来源缺少实质边或关键信息。
 
 可运行：
 ```
@@ -149,7 +135,7 @@ python /skills/weekly-skill/scripts/kg_tool.py query --graph /app/output/graph.j
 
 至少生成：
 - `/app/output/graph.json`：最终图谱（含 sources/nodes/edges/aliases/conflicts）。
-- `/app/output/queries.json`：至少 3 个已执行查询。
+- `/app/output/queries.json`：至少 4 个已执行查询。
 - `/app/output/evidence.jsonl`：把每个节点/边/查询的证据扁平化，每行 `{kind,id,source_id,paragraph_id,quote}`，便于复核。
 - `/app/output/validation.json`：校验结果。
 - `/app/output/report.md`：一页说明（数据来源、方法、图谱统计、关键发现、跨篇对齐/冲突、查询、限制、自检）。
@@ -159,12 +145,13 @@ python /skills/weekly-skill/scripts/kg_tool.py query --graph /app/output/graph.j
   - `summary`：2–4 句结论；
   - `text`：完整中文报告正文（不要只写“见 report.md”）；
   - `graph`：完整图谱对象（与 graph.json 一致）；
-  - `queries`：至少 3 个查询对象；
+  - `queries`：至少 4 个查询对象；
   - `evidence`：证据汇总（可复用 graph 中 evidence 扁平列表）；
+  - `quality_audit`：质量审计对象，含 `per_source`（每个来源的节点/边/证据计数）、`node_types`、`relationship_types`、`evidence_bindings`、`quote_checks`（短引完全匹配校验）和 `alias_decisions`；
   - `uncertainties`：数组，列明材料缺失、未报告、无法判断、冲突；
   - `changes`：本次实际执行了哪些步骤（例如索引了多少段、建了多少节点边、修正了哪些草稿错误）；
   - `validation`：校验摘要；
-  - 同时把 `/input/case.json` 中 `output_contract` 要求的每个字段按原名填为顶层字段（若题面字段名不同，两者都保留；不要遗漏）。
+  - 同时把 `/input/case.json` 中 `output_contract` 要求的每个字段按原名填为顶层字段（若题面字段名不同，两者都保留；不要遗漏；`result` 会自动做字段别名映射，并从 `graph` 原始键兜底）。
 
 如果 `output_contract` 字段与其他任务无关，按实际题意映射：`answer/text`→报告全文；`graph/nodes/edges`→图谱；`sources/evidence`→证据；`queries`→查询；`uncertainty/uncertainties`→不确定性；`status`→状态。无法确定字段语义时，在 `uncertainties` 中写明并给出合理别名，不删字段。
 
@@ -173,6 +160,9 @@ python /skills/weekly-skill/scripts/kg_tool.py query --graph /app/output/graph.j
 脚本路径：`/skills/weekly-skill/scripts/kg_tool.py`（本地开发时是相对路径 `scripts/kg_tool.py`）。
 
 ```
+# 0) 一键端到端：索引、建图、自动查询、校验、result.json、证据导出、视图导出
+python scripts/kg_tool.py run --input /input --out /app/output --work /app/work
+
 # 1) 建立段落索引（递归读取 /input 下 JSON/XML/TXT，优先保留 JATS paragraph id）
 python scripts/kg_tool.py index --input /input --out /app/work
 
@@ -188,7 +178,7 @@ python scripts/kg_tool.py query --graph /app/output/graph.json --text "GraphProb
 python scripts/kg_tool.py query --graph /app/output/graph.json --path "GraphProbe" "PathNet"
 python scripts/kg_tool.py query --graph /app/output/graph.json --suggest 3
 
-# 4b) 复核/修改图谱后重建 3 个带证据查询（直接更新 graph.json 的 queries 字段，并写 queries.json）
+# 4b) 复核/修改图谱后重建 4 个带证据查询（直接更新 graph.json 的 queries 字段，并写 queries.json）
 python scripts/kg_tool.py autoquery --graph /app/output/graph.json --out /app/output/queries.json
 
 # 5) 增量更新：加入新来源时保留旧节点/边编号；短名/缩写不自动合并；全称精确合并需 --merge-exact
@@ -201,7 +191,7 @@ python scripts/kg_tool.py export --graph /app/output/graph.json --out /app/outpu
 # 7) 生成 result.json、evidence.jsonl、report.md（自动读取同目录 validation.json；仍需你复核并补全 output_contract）
 python scripts/kg_tool.py result --case /input/case.json --graph /app/output/graph.json --queries /app/output/queries.json --validation /app/output/validation.json --out /app/output --index /app/work/paragraph_index.json
 
-# 8) 本地回归测试（无需联网；验证 JSON/JATS 索引、别名冲突、校验、查询、增量更新与导出）
+# 8) 本地回归测试（无需联网；验证 JSON/JATS 索引、别名冲突、别名升级、校验、查询、增量更新与导出）
 python scripts/selftest.py
 ```
 
