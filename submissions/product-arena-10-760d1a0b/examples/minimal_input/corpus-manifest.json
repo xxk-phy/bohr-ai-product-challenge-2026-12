@@ -1,1 +1,7 @@
-ewogICJub3RpY2UiOiAiU3ludGhldGljIGV4YW1wbGUgbWFuaWZlc3Q7IG5vdCBhbiBvZmZpY2lhbCBjYXNlLiIsCiAgInNvdXJjZXMiOiBbCiAgICB7InNvdXJjZV9pZCI6ICJTMSIsICJmaWxlIjogInByaW1hcnktbWF0ZXJpYWwuanNvbiIsICJ0aXRsZSI6ICJFeGFtcGxlIFByaW1hcnkgUGFwZXIiLCAiZG9pIjogIjEwLjU1NTUvZXhhbXBsZS5wcmltYXJ5IiwgImF1dGhvcnMiOiBbIkV4YW1wbGUgQXV0aG9yIEEiXSwgImxpY2Vuc2UiOiAiQ0MwLWV4YW1wbGUifSwKICAgIHsic291cmNlX2lkIjogIlMyIiwgImZpbGUiOiAic2Vjb25kYXJ5LW1hdGVyaWFsLmpzb24iLCAidGl0bGUiOiAiRXhhbXBsZSBTZWNvbmRhcnkgUGFwZXIiLCAiZG9pIjogIjEwLjU1NTUvZXhhbXBsZS5zZWNvbmRhcnkiLCAiYXV0aG9ycyI6IFsiRXhhbXBsZSBBdXRob3IgQiJdLCAibGljZW5zZSI6ICJDQzAtZXhhbXBsZSJ9CiAgXQp9
+{
+  "notice": "Synthetic example manifest; not an official case.",
+  "sources": [
+    {"source_id": "S1", "file": "primary-material.json", "title": "Example Primary Paper", "doi": "10.5555/example.primary", "authors": ["Example Author A"], "license": "CC0-example"},
+    {"source_id": "S2", "file": "secondary-material.json", "title": "Example Secondary Paper", "doi": "10.5555/example.secondary", "authors": ["Example Author B"], "license": "CC0-example"}
+  ]
+}
