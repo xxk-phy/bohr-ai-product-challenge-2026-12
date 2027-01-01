@@ -1,1 +1,11 @@
-ewogICJub3RpY2UiOiAiU3ludGhldGljIGV4YW1wbGUgb25seTsgbm90IGEgcmVhbCBwYXBlciBvciBvZmZpY2lhbCBjYXNlLiIsCiAgInRpdGxlIjogIkV4YW1wbGUgU2Vjb25kYXJ5IFBhcGVyIiwKICAiZG9pIjogIjEwLjU1NTUvZXhhbXBsZS5zZWNvbmRhcnkiLAogICJhdXRob3JzIjogWyJFeGFtcGxlIEF1dGhvciBCIl0sCiAgInBhcmFncmFwaHMiOiBbCiAgICB7InBhcmFncmFwaF9pZCI6ICJxLTEiLCAic2VjdGlvbiI6ICJNZXRob2RzIiwgInRleHQiOiAiR3JhZGllbnQgUHJvamVjdGlvbiAoR1ApIHdhcyBldmFsdWF0ZWQgb24gdGhlIFJlY29uM0QgbW9kZWwuIn0sCiAgICB7InBhcmFncmFwaF9pZCI6ICJxLTIiLCAic2VjdGlvbiI6ICJSZXN1bHRzIiwgInRleHQiOiAiR3JhZGllbnQgUHJvamVjdGlvbiBvdXRwZXJmb3JtZWQgRmx1eCBCYWxhbmNlIEFuYWx5c2lzIChGQkEpIG9uIHRoZSBSZWNvbjNEIG1vZGVsLiJ9LAogICAgeyJwYXJhZ3JhcGhfaWQiOiAicS0zIiwgInNlY3Rpb24iOiAiTWV0aG9kcyIsICJ0ZXh0IjogIkZsdXggQmFsYW5jZSBBbmFseXNpcyBpcyBhIGxpbmVhciBjb25zdHJhaW50IG9wdGltaXphdGlvbiBtZXRob2QuIn0KICBdCn0=
+{
+  "notice": "Synthetic example only; not a real paper or official case.",
+  "title": "Example Secondary Paper",
+  "doi": "10.5555/example.secondary",
+  "authors": ["Example Author B"],
+  "paragraphs": [
+    {"paragraph_id": "q-1", "section": "Methods", "text": "Gradient Projection (GP) was evaluated on the Recon3D model."},
+    {"paragraph_id": "q-2", "section": "Results", "text": "Gradient Projection outperformed Flux Balance Analysis (FBA) on the Recon3D model."},
+    {"paragraph_id": "q-3", "section": "Methods", "text": "Flux Balance Analysis is a linear constraint optimization method."}
+  ]
+}
