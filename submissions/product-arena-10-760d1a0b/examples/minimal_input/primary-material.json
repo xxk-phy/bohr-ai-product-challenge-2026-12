@@ -1,1 +1,13 @@
-ewogICJub3RpY2UiOiAiU3ludGhldGljIGV4YW1wbGUgb25seTsgbm90IGEgcmVhbCBwYXBlciBvciBvZmZpY2lhbCBjYXNlLiIsCiAgInRpdGxlIjogIkV4YW1wbGUgUHJpbWFyeSBQYXBlciIsCiAgImRvaSI6ICIxMC41NTU1L2V4YW1wbGUucHJpbWFyeSIsCiAgImF1dGhvcnMiOiBbIkV4YW1wbGUgQXV0aG9yIEEiXSwKICAicGFyYWdyYXBocyI6IFsKICAgIHsicGFyYWdyYXBoX2lkIjogInAtMSIsICJzZWN0aW9uIjogIk1ldGhvZHMiLCAidGV4dCI6ICJXZSBhcHBsaWVkIEdyYXBoUHJvYmUgKEdQKSB0byB0aGUgVENHQS1MVUFEIGNvaG9ydCBhbmQgY29tcGFyZWQgaXQgd2l0aCBQYXRoTmV0LiJ9LAogICAgeyJwYXJhZ3JhcGhfaWQiOiAicC0yIiwgInNlY3Rpb24iOiAiUmVzdWx0cyIsICJ0ZXh0IjogIkdyYXBoUHJvYmUgb3V0cGVyZm9ybWVkIFBhdGhOZXQgb24gdGhlIFRDR0EtTFVBRCBjb2hvcnQgKGFjY3VyYWN5IDAuOTEgdnMgMC44NCkuIn0sCiAgICB7InBhcmFncmFwaF9pZCI6ICJwLTMiLCAic2VjdGlvbiI6ICJNZXRob2RzIiwgInRleHQiOiAiR3JhcGhQcm9iZSB1c2VzIGNvbnN0cmFpbmVkIG9wdGltaXphdGlvbiB0byByYW5rIGNhbmRpZGF0ZSBnZW5lcyBpbiB0aGUgVENHQS1MVUFEIGNvaG9ydC4ifSwKICAgIHsicGFyYWdyYXBoX2lkIjogInAtNCIsICJzZWN0aW9uIjogIkJhY2tncm91bmQiLCAidGV4dCI6ICJUaGUgQ2FuY2VyIEdlbm9tZSBBdGxhcyAoVENHQSkgcHJvdmlkZXMgcHVibGljIGNvaG9ydCBkYXRhIGZvciB0aGlzIGFuYWx5c2lzLiJ9LAogICAgeyJwYXJhZ3JhcGhfaWQiOiAicC01IiwgInNlY3Rpb24iOiAiTWV0aG9kcyIsICJ0ZXh0IjogIkdyYXBoUHJvYmUgaXMgYSBncmFwaC1iYXNlZCByYW5raW5nIG1ldGhvZCBmb3IgZ2VuZSBwcmlvcml0aXphdGlvbi4ifQogIF0KfQ==
+{
+  "notice": "Synthetic example only; not a real paper or official case.",
+  "title": "Example Primary Paper",
+  "doi": "10.5555/example.primary",
+  "authors": ["Example Author A"],
+  "paragraphs": [
+    {"paragraph_id": "p-1", "section": "Methods", "text": "We applied GraphProbe (GP) to the TCGA-LUAD cohort and compared it with PathNet."},
+    {"paragraph_id": "p-2", "section": "Results", "text": "GraphProbe outperformed PathNet on the TCGA-LUAD cohort (accuracy 0.91 vs 0.84)."},
+    {"paragraph_id": "p-3", "section": "Methods", "text": "GraphProbe uses constrained optimization to rank candidate genes in the TCGA-LUAD cohort."},
+    {"paragraph_id": "p-4", "section": "Background", "text": "The Cancer Genome Atlas (TCGA) provides public cohort data for this analysis."},
+    {"paragraph_id": "p-5", "section": "Methods", "text": "GraphProbe is a graph-based ranking method for gene prioritization."}
+  ]
+}
