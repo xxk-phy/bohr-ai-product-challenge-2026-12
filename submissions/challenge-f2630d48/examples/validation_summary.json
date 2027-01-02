@@ -1,0 +1,61 @@
+{
+  "selftest": "PASS",
+  "scope": "synthetic case only; no hidden-test score claims",
+  "input": {
+    "size": [
+      900,
+      620
+    ],
+    "labels": 3,
+    "language": "bilingual"
+  },
+  "assertions": {
+    "result_json_contract_fields_present": [
+      "edited_image",
+      "label_check",
+      "language",
+      "report",
+      "case_id"
+    ],
+    "label_check_all_labels_verified": true,
+    "outside_planned_changed_pixels": 0,
+    "output_dimensions_unchanged": true,
+    "rich_text_normalization_unit_tests": [
+      "CO_2",
+      "sample_name preserved",
+      "m^2 superscript"
+    ]
+  },
+  "label_summary": [
+    {
+      "id": "temp",
+      "font_size": 25,
+      "expanded": true,
+      "fits_box": true,
+      "exact_text_match": true,
+      "status": "pass"
+    },
+    {
+      "id": "co2",
+      "font_size": 24,
+      "expanded": true,
+      "fits_box": true,
+      "exact_text_match": true,
+      "status": "pass"
+    },
+    {
+      "id": "sample",
+      "font_size": 31,
+      "expanded": false,
+      "fits_box": true,
+      "exact_text_match": true,
+      "status": "pass"
+    }
+  ],
+  "totals": {
+    "labels": 3,
+    "passed": 3,
+    "needs_review": 0
+  },
+  "overall_pass": true
+}

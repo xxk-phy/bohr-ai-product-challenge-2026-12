@@ -1,21 +1,35 @@
-# 提交说明：bohr-academic-universal（v3）
+# 提交说明：G04 科研绘图·文字修正与中英双语排版
 
 ## 好任务
-面向玻尔 AI 产品挑战赛中「给科研材料与任务说明，要求产出可复核结构化结果」的一类真实任务：语境判别、去防御性表达、保真改写、统计分析与结果解读、实验结果异常分析、科研数据清洗、论文写作组装、文献文档解析，以及同系列的检索、阅读、翻译、写作、可视化、知识图谱、实验设计、资料管理、数据分析代码、领域总课题等。这类任务的共同难点是：交付物必须真实可用且可核验，而不是一段建议或计划；基础 Agent 容易出现口径错、只交文本不交产物、无来源、漏读材料、把未完成写成完成。本 Skill 把"读契约 → 路由/亲自完成 → 产出真实文件 → 逐条对照评分维度 → 自检"固化成可重复流程，直接面向这些痛点。
+
+本技能面向科研图稿中的**标签文字修正与中英双语排版**：输入为原图、目标标签位置/对象说明、准确的替换文字或中英对照表、字体与目标语言要求，输出为真实更新文字后的图片、逐标签核对结果和符合 `output_contract` 的 `result.json`。典型场景包括拼写错误、科学符号/上下标/单位写法修正、短标签替换为长标签后的换行与避让，以及中文、英文或中英双语标签排版。
+
+它值得做，是因为科研插图常由多语言合作者反复改图：整图重生成容易改坏曲线、坐标轴与指示关系，而只改文字又容易出现旧字残留、字号失衡、文字压住图形或语言版本搞错。把“定位—局部擦除—精确重排—像素保护核验—契约输出”固化成可复用技能，能同时保证文字准确和图稿科学内容不被破坏。
+
+明确不处理：不自行决定或翻译未给定的科学术语；不改变图形数据、曲线、颜色、节点/箭头关系；不处理文生图创作、照片重绘、整图风格迁移；不把题面中文误当作输出语言而擅自把要求英文的图改成中文。
 
 ## 好作品
-- 入口 SKILL.md：§0 平台运行协议（/input → /app/output/result.json、mode 路由表、generic 不是最终交付）；§0.5 非 8 引擎题由执行 Agent 亲自完成的六步法；§0.6 对应 100 分评分维度的交付完整度清单；§0.7 输出文件清单；§1 八个引擎说明；§2 异常处理。
-- scripts/run_case.py：读 task.md + case.json 自动路由到 8 个确定性引擎（judge/hedge/rewrite/stats/anomaly/clean/manuscript/doc），或回落 generic 材料研判；--mode 可强制。
-- scripts/ 下 8 个引擎及各自 core_*.py、rules/ 下 4 份规则表：确定性、纯标准库、可离线复跑。
-- scripts/platform_io.py：读 case_id 与 output_contract，把必填字段并入 result.json。
-- scripts/selfcheck.py（v3 新增）：交付前核对 result.json 合法性、case_id 一致、契约字段非空、text 非空、report.md 存在，并写 validation.json。
-- README.md / SUBMISSION.md / GITHUB_URL.txt：调用方式、结构说明、使用限制、公开仓库链接。
-适用条件：平台提供 /input/case.json（或 task.md 中有等价输出契约）的文本/表格/PDF 科研任务。不适用：纯图像生成、二进制 Office 精美排版等无法用文本与标准库完成的任务（会在 limitations 中如实说明）。
+
+入口为 `SKILL.md`（含有效 YAML frontmatter），以“五步流程 + 规则 + 检查清单”组织：
+
+- **`scripts/edit_labels.py`**：主引擎。递归解析 `case.json` 的多种字段命名，识别源图、标签替换对、中英对照、语言、保护区域和 `output_contract`；支持自动从 case 提取 edits 或读取手工核对的 `edits.json`；只对标签框执行局部背景估计/擦除、字体适配与渲染；生成真实图片、`label_check.json/csv`、`report.md`、`edit_plan.json` 和 `result.json`，并把 output_contract 要求的字段按语义补齐。
+- **`scripts/figtext.py`**：排版与像素工具。内置跨平台 CJK/拉丁字体查找；支持 `CO₂`、`m²`、`μ`、`°C`、`2θ`、`→` 等 Unicode 符号及 `_{2}` / `^{2}` / `$_{2}$` / `<sub>` 上下标富文本；按框宽自动换行并选择最大可读字号；框不够大时只在保护区域外、且优先不覆盖非背景图形像素的空白方向扩张；对逐标签文本框做互相重叠与保护区域重叠审计；统计框外改动像素数。
+- **`scripts/visual_grid.py`**：当 case 只给对象位置描述没有像素 bbox 时，为源图绘制坐标网格，辅助读图确定 bbox 并写 `edits.json`。
+- **`scripts/composite_region.py`**：配合 SKILL.md 第 4 节的生图模型调用流程，把模型输出仅目标 bbox 区域回贴原图，并输出框外/保护区域零改动审计。
+- **`scripts/selftest.py`**：合成图端到端回归，真实生成图片并断言输出尺寸不变、框外改动为 0、标签 3/3 通过、result.json 满足契约字段、富文本规范化不破坏普通标识符。
+
+调用方式：Linux 评测环境运行 `python /skills/weekly-skill/scripts/edit_labels.py --inspect /input` 核对输入，再运行 `python /skills/weekly-skill/scripts/edit_labels.py --input /input --output /app/output`；缺 bbox 时按 SKILL.md 生成 `edits.json` 后带 `--edits` 重跑。无网络、无 OCR 依赖；若环境提供生图/图像编辑模型，SKILL.md 也给出仅对目标框做局部修补并回贴原图的兜底规则。
 
 ## 好效果
-- 已验证：合成样例上 stats 路由（11 行表、3 个变量检验、validation passed）与 generic 模式（材料清单+可引用片段+缺口）跑通；8 个引擎在模拟评测布局下分别跑通；v3 新增 selfcheck.py 在本地样例上可准确报出缺失字段与通过状态。
-- 此前多轮平台提交用于校准说明与流程；本文件不引用、不编造任何隐藏案例分数或白板结果。
-- 已知限制：关键词路由可能在边界题上选错引擎（可用 --mode 指定，或按 §0.5 亲自完成）；PDF 解析依赖 pymupdf，缺失时自动回落并记缺口；规则表为确定性规则，不能替代领域专家判断。
 
-## 版本
-v3（2026-12-20）：强化 §0.5 六步法、新增 §0.6 评分维度逐项落实清单与 §0.7 输出文件清单、新增 selfcheck.py、补异常处理与生态文档；公开仓库见 GITHUB_URL.txt。
+已用自备合成样例实测（见 `examples/validation_summary.json`，由 `scripts/selftest.py` 实际运行写出，不是基准分数，也不声称隐藏测试成绩）：
+
+- 合成 900×620 科研图，包含 3 个待改标签：`Temprature (C)` → 中文“温度”+英文 `Temperature (°C)` 双语两行、`CO2 uptake` → `CO₂ 吸附量`/`CO₂ uptake` 双语两行、`Sampl A` → `Sample A`；
+- 运行结果：3/3 标签通过，`all_labels_verified=true`，`fits_box=true` 与 `exact_text_match=true`；框外改动像素为 0，输出尺寸保持 900×620；双行标签自动扩张到邻近空白后字号为 25 px / 24 px，单行标签保持 31 px；`result.json` 包含 `edited_image`、`label_check`、`language`、`report`、`case_id` 等契约字段；
+- 另通过单元测试确认 `CO_2` 会规范化为真下标、`sample_name` 不被误改、`m^2` 识别为上标。
+
+已知限制（如实说明）：
+- 目前自动提取覆盖常见 `old/new/correct_text/zh/en/bbox` 及近似字段名；若隐藏案例的 `case.json` 使用完全不同的字段命名或只给自然语言区域说明，需要按 SKILL.md 用 `visual_grid.py` 读图并手写 `edits.json`。
+- 均匀/渐变背景的局部擦除较稳；照片纹理、手写字或复杂图案背景可能出现轻微色差，需要按 SKILL.md 的局部修补兜底或收紧 bbox。
+- 程序化核验的是“输入替换文字与实际绘制文本一致、框适配、重叠与像素保护”，没有声称运行 OCR 对最终图像逐字回读；若环境没有 CJK 字体且无法安装，中文渲染会失败并明确报错，不会伪造结果。
+- 本包为文本类技能包，不包含合成测试生成的二进制图片；评测时的输入输出图均由运行时真实生成。
