@@ -1,0 +1,64 @@
+{
+  "selftest": "PASS",
+  "scope": "synthetic two-round case + manual edits.json smoke test; no hidden-test score claims",
+  "input": {
+    "size": [
+      900,
+      600
+    ],
+    "versions": [
+      "v0",
+      "v1(confirmed)"
+    ],
+    "rounds": 2
+  },
+  "rounds": [
+    {
+      "id": "r1",
+      "op": "shape",
+      "base_version": "version_alias:v1",
+      "output_version": "v2",
+      "changed_pixels": 29130,
+      "protected_changed_pixels": 0,
+      "outside_target_changed_pixels": 0,
+      "previous_preserved": true
+    },
+    {
+      "id": "r2",
+      "op": "material",
+      "base_version": "version_alias:v2",
+      "output_version": "v3",
+      "changed_pixels": 25929,
+      "protected_changed_pixels": 0,
+      "outside_target_changed_pixels": 0,
+      "previous_preserved": true
+    }
+  ],
+  "assertions": {
+    "explicit_confirmed_base_v1_used": true,
+    "round2_base_is_round1_output_v2": true,
+    "protected_arrow_pixels_identical_to_original": true,
+    "round1_leaves_confirmed_green_rect_untouched": true,
+    "round2_preserves_round1_orange_shape_region": true,
+    "neutral_black_label_inside_recolored_material_object_preserved": 1.0,
+    "manual_edits_json_mode_passed": true,
+    "contract_fields_present": [
+      "modified_image",
+      "comparison_image",
+      "change_record"
+    ]
+  },
+  "checks": {
+    "all_rounds_applied": true,
+    "rounds_planned": 2,
+    "rounds_applied": 2,
+    "all_rounds_changed_pixels_nonzero": true,
+    "protected_regions_unchanged": true,
+    "outside_target_changed_pixels": 0,
+    "previous_confirmed_changes_preserved": true,
+    "final_image_exists": true,
+    "final_differs_from_original": true,
+    "final_size_matches_original": true
+  },
+  "overall_pass": true
+}
