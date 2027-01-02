@@ -1,0 +1,80 @@
+{
+  "selftest": "PASS",
+  "scope": "synthetic single case (6 nodes, 7 relations incl. bidirectional, long edge & feedback outer route) + parser schema unit checks; no hidden-test score claims",
+  "input": {
+    "original_image": "original_diagram.png (1400x820 landscape)",
+    "nodes": 6,
+    "relations": 7,
+    "observed_wrong_arrows": 7,
+    "target": "portrait 3:4 TB layered"
+  },
+  "output": {
+    "image": "corrected_relation_graph.png",
+    "size": [
+      1100,
+      1467
+    ],
+    "layout": {
+      "orientation": "portrait",
+      "direction": "TB",
+      "style": "layered",
+      "width": 1100,
+      "height": 1467
+    },
+    "nodes": 6,
+    "relations": 7,
+    "corrections": 8,
+    "edge_routes": {
+      "straight": 5,
+      "outer_lane_left": 1,
+      "outer_lane_right": 1
+    }
+  },
+  "checks": {
+    "all_nodes_present": true,
+    "all_relations_present": true,
+    "all_node_labels_exact": true,
+    "node_count": 6,
+    "relation_count": 7,
+    "expected_node_count": 6,
+    "expected_relation_count": 7,
+    "node_overlaps": 0,
+    "node_overlap_pairs": [],
+    "all_nodes_within_canvas": true,
+    "all_node_text_fits": true,
+    "edge_node_occlusions": 0,
+    "occlusion_edges": [],
+    "edge_label_overlaps_nodes": 0,
+    "arrow_directions_match_input": true,
+    "bidirectional_edges_rendered_with_two_heads": 1,
+    "layout_orientation": "portrait",
+    "layout_target_orientation": "portrait",
+    "layout_orientation_matches_target": true,
+    "layout_style": "layered",
+    "flow_direction": "TB",
+    "canvas": [
+      1100,
+      1467
+    ],
+    "edge_routes": {
+      "straight": 5,
+      "outer_lane_left": 1,
+      "outer_lane_right": 1
+    },
+    "auto_created_nodes": [],
+    "font_path": "C:\\Windows\\Fonts\\NotoSansSC-VF.ttf",
+    "passed": true
+  },
+  "notes_excerpt": [
+    "将箭头 N2→N1 更正为 N1→N2（箭头方向画反）",
+    "更正错误箭头 N2→N4（连错对象，应连到 N3）",
+    "更正错误箭头 N1→N5（多余连线）",
+    "箭头方向更正：受体激活（N2）→上游信号（N1） 改为 上游信号（N1）→受体激活（N2）（原方向与正确关系相反）",
+    "连线对象更正：受体激活（N2）→下游因子（N4） 改为 受体激活（N2）→中间激酶（N3）（箭头改连到正确节点）",
+    "移除错误连线 上游信号（N1）→细胞效应（N5）（正确关系清单中没有该关系，也未保留到结果图中）",
+    "补全/确认正确箭头 受体激活（N2）→旁路调控（N6）",
+    "补全/确认正确箭头 旁路调控（N6）→受体激活（N2）"
+  ],
+  "failures": [],
+  "overall_pass": true
+}
