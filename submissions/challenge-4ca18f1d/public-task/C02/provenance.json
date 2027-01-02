@@ -1,5 +1,0 @@
-{
-  "frozen_at": "2027-01-02",
-  "domain": "多孔材料的气体吸附与孔结构表征",
-  "note": "公开建表任务 C02；全部输入随包冻结，离线复跑命令：python scripts/build_glossary.py --input public-task/C02 --out artifacts/C02_build"
-}

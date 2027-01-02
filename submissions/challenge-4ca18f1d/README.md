@@ -11,7 +11,7 @@
 - `scripts/selftest.py`：C01/C02/C03 端到端回归。
 - `scripts/init_public_task.py`：重建冻结公开任务材料。
 - `public-task/C01|C02|C03/`：提前冻结的公开任务输入（含 `input.json`、`brief.json`、旧表、来源索引、来源卡、变更请求）。
-- `artifacts/C01_audit|C02_build|C03_maintain/`：三套公开任务的完整原始输出与复跑记录。
+- `artifacts/C01_audit.result.json|summary.md`、`artifacts/C03_maintain.result.json|summary.md|changes.json`：C01/C03 公开任务的完整结构化结果、摘要与变更记录（result.json 内含 terms/pending/sources/evidence/run_log 等全部字段）；C02 的完整输出即包根目录同名文件。
 - 包根目录的 `terms.json`、`pending.json`、`sources.json`、`evidence.json`、`changes.json`、`run-log.json`、`summary.md`：由 C02 公开建表任务实际运行得到的已积累术语表及其证据、待补证表和运行记录。
 - `artifacts/selftest-report.json`：最近一次端到端自检结果。
 
