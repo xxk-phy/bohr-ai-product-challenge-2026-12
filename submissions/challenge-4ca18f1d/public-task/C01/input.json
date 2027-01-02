@@ -1,0 +1,17 @@
+{
+  "case_id": "public-glossary-C01",
+  "case_type": "C01_audit",
+  "domain": "多孔材料的气体吸附与孔结构表征",
+  "task": "审计已有 7 行术语表：识别重复词形、待核对的中英对应和缺少学术来源的旧笔记，输出整理后术语表、待补证表、逐项问题与修订依据。",
+  "output_contract": {
+    "required_fields": [
+      "terms",
+      "pending",
+      "sources",
+      "evidence",
+      "changes",
+      "run_log",
+      "audit"
+    ]
+  }
+}

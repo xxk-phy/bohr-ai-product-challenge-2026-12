@@ -1,0 +1,62 @@
+[
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "add_term_from_material",
+    "term_id": "T001",
+    "zh": "比表面积",
+    "en": "specific surface area",
+    "evidence_id": "E001",
+    "rationale": "材料中有逐字原文双语并列与可核验引文"
+  },
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "add_term_from_material",
+    "term_id": "T002",
+    "zh": "孔容",
+    "en": "pore volume",
+    "evidence_id": "E002",
+    "rationale": "材料中有逐字原文双语并列与可核验引文"
+  },
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "add_term_from_material",
+    "term_id": "T003",
+    "zh": "孔径分布",
+    "en": "pore size distribution",
+    "evidence_id": "E003",
+    "rationale": "材料中有逐字原文双语并列与可核验引文"
+  },
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "add_term_from_material",
+    "term_id": "T004",
+    "zh": "微孔",
+    "en": "micropore",
+    "evidence_id": "E004",
+    "rationale": "材料中有逐字原文双语并列与可核验引文"
+  },
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "add_term_from_material",
+    "term_id": "T005",
+    "zh": "吸脱附等温线",
+    "en": "adsorption-desorption isotherm",
+    "evidence_id": "E005",
+    "rationale": "材料中有逐字原文双语并列与可核验引文"
+  },
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "add_term_from_material",
+    "term_id": "T006",
+    "zh": "回滞环",
+    "en": "hysteresis loop",
+    "evidence_id": "E006",
+    "rationale": "材料中有逐字原文双语并列与可核验引文"
+  }
+]

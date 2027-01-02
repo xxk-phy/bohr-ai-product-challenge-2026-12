@@ -1,0 +1,28 @@
+{
+  "C01": {
+    "terms": 4,
+    "pending": 2,
+    "sources": 3,
+    "evidence": 7,
+    "changes": 2,
+    "validation_pass": true
+  },
+  "C02": {
+    "terms": 6,
+    "pending": 0,
+    "sources": 3,
+    "evidence": 8,
+    "changes": 6,
+    "validation_pass": true
+  },
+  "C03": {
+    "terms": 5,
+    "pending": 2,
+    "sources": 5,
+    "evidence": 7,
+    "changes": 7,
+    "validation_pass": true
+  },
+  "pass": true,
+  "errors": []
+}

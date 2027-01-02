@@ -1,0 +1,17 @@
+{
+  "case_id": "public-glossary-C03",
+  "case_type": "C03_maintain",
+  "domain": "多孔材料的气体吸附与孔结构表征",
+  "task": "在旧表上完成 6 项变更请求：保留稳定 ID 与原版本，记录合并去向、修改前后值；回滞环全文未取得时只进待补证表，不编造引文。",
+  "output_contract": {
+    "required_fields": [
+      "terms",
+      "pending",
+      "sources",
+      "evidence",
+      "changes",
+      "run_log",
+      "audit"
+    ]
+  }
+}

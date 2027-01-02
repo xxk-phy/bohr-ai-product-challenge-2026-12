@@ -1,0 +1,17 @@
+{
+  "case_id": "public-glossary-C02",
+  "case_type": "C02_build",
+  "domain": "多孔材料的气体吸附与孔结构表征",
+  "task": "从所给离线来源卡与 brief 指定的 6 个概念主题建立中英术语表：逐条核验原文引文，给出定义、边界、证据与待补证项；不得联网或编造。",
+  "output_contract": {
+    "required_fields": [
+      "terms",
+      "pending",
+      "sources",
+      "evidence",
+      "changes",
+      "run_log",
+      "audit"
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "version": "legacy-2026-11",
+  "terms": [
+    {
+      "id": "T001",
+      "zh": "比表面积",
+      "en": "specific surface area",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "单位质量多孔材料的总表面积。",
+      "boundary": "仅限气体吸附表征中的总表面积口径",
+      "aliases": [
+        "BET比表面积"
+      ],
+      "evidence_ids": [
+        "E001"
+      ],
+      "status": "collected"
+    },
+    {
+      "id": "T002",
+      "zh": "孔容",
+      "en": "pore size",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "单位质量材料内部孔隙的总体积。",
+      "boundary": "仅限吸附表征",
+      "aliases": [],
+      "evidence_ids": [
+        "E002"
+      ],
+      "status": "collected"
+    },
+    {
+      "id": "T003",
+      "zh": "孔宽",
+      "en": "pore width",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "孔壁之间的距离。",
+      "boundary": "待核对分级界限",
+      "aliases": [],
+      "evidence_ids": [
+        "E003"
+      ],
+      "status": "collected"
+    },
+    {
+      "id": "T004",
+      "zh": "比表面",
+      "en": "specific surface area",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "比表面积的另一种词形。",
+      "boundary": "同 T001",
+      "aliases": [],
+      "evidence_ids": [
+        "E001"
+      ],
+      "status": "collected"
+    },
+    {
+      "id": "T005",
+      "zh": "吸脱附等温线",
+      "en": "adsorption-desorption isotherm",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "记录吸附量随相对压力变化的曲线。",
+      "boundary": "仅限气体吸附表征",
+      "aliases": [],
+      "evidence_ids": [
+        "E005"
+      ],
+      "status": "collected"
+    },
+    {
+      "id": "T006",
+      "zh": "孔径分布",
+      "en": "pore size distribution",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "孔体积随孔宽的变化关系。",
+      "boundary": "须注明换算模型",
+      "aliases": [],
+      "evidence_ids": [
+        "E006"
+      ],
+      "status": "collected"
+    },
+    {
+      "id": "T007",
+      "zh": "无依据旧笔记术语",
+      "en": "unsupported note term",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "旧笔记摘录，缺少可回查来源。",
+      "boundary": "未知",
+      "aliases": [],
+      "evidence_ids": [
+        "E007"
+      ],
+      "status": "collected"
+    }
+  ]
+}

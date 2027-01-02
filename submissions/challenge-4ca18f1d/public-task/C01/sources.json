@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "id": "S01",
+      "file": "source-cards/S01-surface-pore.md",
+      "title": "气体吸附基础术语：比表面积与孔容",
+      "identifier": "KB-CARD-S01",
+      "material_type": "self-authored teaching card",
+      "access_status": "local",
+      "read_scope": "全文",
+      "entry_note": "自编教学示例卡，非论文原文"
+    },
+    {
+      "id": "S02",
+      "file": "source-cards/S02-pore-width.md",
+      "title": "孔宽与孔分级",
+      "identifier": "KB-CARD-S02",
+      "material_type": "self-authored teaching card",
+      "access_status": "local",
+      "read_scope": "全文",
+      "entry_note": "自编教学示例卡，非论文原文"
+    },
+    {
+      "id": "S03",
+      "file": "source-cards/S03-isotherm.md",
+      "title": "吸脱附等温线与孔径分布",
+      "identifier": "KB-CARD-S03",
+      "material_type": "self-authored teaching card",
+      "access_status": "local",
+      "read_scope": "全文",
+      "entry_note": "自编教学示例卡，非论文原文"
+    }
+  ]
+}

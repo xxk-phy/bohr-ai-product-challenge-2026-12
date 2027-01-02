@@ -1,0 +1,32 @@
+{
+  "domain": "多孔材料的气体吸附与孔结构表征",
+  "target_count": 6,
+  "network": "offline",
+  "topics": [
+    {
+      "zh": "比表面积",
+      "en": "specific surface area"
+    },
+    {
+      "zh": "孔容",
+      "en": "pore volume"
+    },
+    {
+      "zh": "孔径分布",
+      "en": "pore size distribution"
+    },
+    {
+      "zh": "吸脱附等温线",
+      "en": "adsorption-desorption isotherm"
+    },
+    {
+      "zh": "回滞环",
+      "en": "hysteresis loop"
+    },
+    {
+      "zh": "微孔",
+      "en": "micropore"
+    }
+  ],
+  "instructions": "只使用本目录材料；每条术语须有可逐字核验的原文短引文；无法确认的进入 pending.json。"
+}

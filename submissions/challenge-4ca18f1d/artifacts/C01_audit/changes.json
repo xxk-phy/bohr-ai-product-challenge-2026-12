@@ -1,0 +1,30 @@
+[
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "merge_duplicate_word_forms",
+    "before_ids": [
+      "T004"
+    ],
+    "merged_to": "T001",
+    "rationale": "归一化词形相同；合并别名、证据与出现次数，保留稳定 ID",
+    "terms_added": 0,
+    "pending_added": 0
+  },
+  {
+    "version": "C01",
+    "time": "2027-01-02 10:37:39",
+    "request_id": "audit_boundary",
+    "action": "update_boundary_from_material",
+    "term_id": "T003",
+    "before": {
+      "boundary": "待核对分级界限"
+    },
+    "after": {
+      "boundary": "仅限气体吸附与孔结构表征；孔宽分级采用材料原文口径：微孔 < 2 nm，介孔 2–50 nm，大孔 > 50 nm；其他分级体系未外推"
+    },
+    "outcome": "updated",
+    "evidence_id": "E008",
+    "rationale": "旧表边界标注为待核对；依据来源卡原文补全孔宽分级与适用范围"
+  }
+]

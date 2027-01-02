@@ -1,0 +1,46 @@
+{
+  "evidence": [
+    {
+      "id": "E001",
+      "term_id": "T001",
+      "source_id": "S01",
+      "file": "source-cards/S01-surface-pore.md",
+      "quote": "比表面积（specific surface area）是指单位质量多孔材料的总表面积"
+    },
+    {
+      "id": "E002",
+      "term_id": "T002",
+      "source_id": "S01",
+      "file": "source-cards/S01-surface-pore.md",
+      "quote": "孔容（pore volume）是指单位质量材料内部孔隙的总体积"
+    },
+    {
+      "id": "E003",
+      "term_id": "T003",
+      "source_id": "S02",
+      "file": "source-cards/S02-pore-width.md",
+      "quote": "孔宽（pore width）指孔壁之间的距离"
+    },
+    {
+      "id": "E005",
+      "term_id": "T005",
+      "source_id": "S03",
+      "file": "source-cards/S03-isotherm.md",
+      "quote": "孔径分布（pore size distribution）描述孔体积随孔宽的变化关系"
+    },
+    {
+      "id": "E006",
+      "term_id": "T006",
+      "source_id": "S03",
+      "file": "source-cards/S03-isotherm.md",
+      "quote": "吸脱附等温线（adsorption-desorption isotherm）记录吸附量随相对压力的变化"
+    },
+    {
+      "id": "E007",
+      "term_id": "T007",
+      "source_id": "S99",
+      "file": "old-notes.md",
+      "quote": "旧笔记残页，无出处"
+    }
+  ]
+}

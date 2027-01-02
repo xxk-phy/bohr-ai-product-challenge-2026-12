@@ -1,0 +1,371 @@
+{
+  "case_id": "public-glossary-C01",
+  "status": "ok",
+  "mode": "C01_audit",
+  "terms": [
+    {
+      "id": "T001",
+      "zh": "比表面积",
+      "en": "specific surface area",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "单位质量多孔材料的总表面积。",
+      "boundary": "仅限气体吸附表征中的总表面积口径",
+      "aliases": [
+        "BET比表面积",
+        "比表面"
+      ],
+      "evidence_ids": [
+        "E001"
+      ],
+      "status": "collected",
+      "review_status": "待人工复核",
+      "occurrences": 2,
+      "notes": "",
+      "merged_from": [
+        "T004"
+      ]
+    },
+    {
+      "id": "T003",
+      "zh": "孔宽",
+      "en": "pore width",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "孔壁之间的距离。",
+      "boundary": "仅限气体吸附与孔结构表征；孔宽分级采用材料原文口径：微孔 < 2 nm，介孔 2–50 nm，大孔 > 50 nm；其他分级体系未外推",
+      "aliases": [],
+      "evidence_ids": [
+        "E003",
+        "E008"
+      ],
+      "status": "collected",
+      "review_status": "待人工复核",
+      "occurrences": 1,
+      "notes": ""
+    },
+    {
+      "id": "T005",
+      "zh": "吸脱附等温线",
+      "en": "adsorption-desorption isotherm",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "记录吸附量随相对压力变化的曲线。",
+      "boundary": "仅限气体吸附表征",
+      "aliases": [],
+      "evidence_ids": [
+        "E005"
+      ],
+      "status": "collected",
+      "review_status": "待人工复核",
+      "occurrences": 1,
+      "notes": ""
+    },
+    {
+      "id": "T006",
+      "zh": "孔径分布",
+      "en": "pore size distribution",
+      "subfield": "多孔材料的气体吸附与孔结构表征",
+      "definition": "孔体积随孔宽的变化关系。",
+      "boundary": "须注明换算模型",
+      "aliases": [],
+      "evidence_ids": [
+        "E006"
+      ],
+      "status": "collected",
+      "review_status": "待人工复核",
+      "occurrences": 1,
+      "notes": ""
+    }
+  ],
+  "pending": [
+    {
+      "id": "P001",
+      "zh": "孔容",
+      "en": "pore size",
+      "reason": "concept_mismatch",
+      "occurrences": 1,
+      "source_term_id": "T002",
+      "detail": "旧表英文对应“pore size”与原文并列表达“孔容（pore volume）”不一致，需人工核对"
+    },
+    {
+      "id": "P002",
+      "zh": "无依据旧笔记术语",
+      "en": "unsupported note term",
+      "reason": "missing",
+      "occurrences": 1,
+      "source_term_id": "T007",
+      "detail": "旧条目引用的来源或原文未提供，无法核验"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S01",
+      "file": "source-cards/S01-surface-pore.md",
+      "title": "气体吸附基础术语：比表面积与孔容",
+      "doi": "",
+      "authors": [],
+      "year": "",
+      "journal": "",
+      "license": "",
+      "sha256": "",
+      "access_status": "local",
+      "read_scope": "全文",
+      "source_card": "",
+      "entry_note": "",
+      "chars": 321,
+      "lines": 11,
+      "exists": true
+    },
+    {
+      "id": "S02",
+      "file": "source-cards/S02-pore-width.md",
+      "title": "孔宽与孔分级",
+      "doi": "",
+      "authors": [],
+      "year": "",
+      "journal": "",
+      "license": "",
+      "sha256": "",
+      "access_status": "local",
+      "read_scope": "全文",
+      "source_card": "",
+      "entry_note": "",
+      "chars": 289,
+      "lines": 11,
+      "exists": true
+    },
+    {
+      "id": "S03",
+      "file": "source-cards/S03-isotherm.md",
+      "title": "吸脱附等温线与孔径分布",
+      "doi": "",
+      "authors": [],
+      "year": "",
+      "journal": "",
+      "license": "",
+      "sha256": "",
+      "access_status": "local",
+      "read_scope": "全文",
+      "source_card": "",
+      "entry_note": "",
+      "chars": 245,
+      "lines": 9,
+      "exists": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E001",
+      "term_id": "T001",
+      "term_zh": "比表面积",
+      "term_en": "specific surface area",
+      "source_id": "S01",
+      "file": "source-cards/S01-surface-pore.md",
+      "line": "",
+      "quote": "比表面积（specific surface area）是指单位质量多孔材料的总表面积",
+      "read_scope": "",
+      "locator": "",
+      "verified": true,
+      "issue": ""
+    },
+    {
+      "id": "E002",
+      "term_id": "T002",
+      "term_zh": "",
+      "term_en": "",
+      "source_id": "S01",
+      "file": "source-cards/S01-surface-pore.md",
+      "line": "",
+      "quote": "孔容（pore volume）是指单位质量材料内部孔隙的总体积",
+      "read_scope": "",
+      "locator": "",
+      "verified": true,
+      "issue": ""
+    },
+    {
+      "id": "E003",
+      "term_id": "T003",
+      "term_zh": "孔宽",
+      "term_en": "pore width",
+      "source_id": "S02",
+      "file": "source-cards/S02-pore-width.md",
+      "line": "",
+      "quote": "孔宽（pore width）指孔壁之间的距离",
+      "read_scope": "",
+      "locator": "",
+      "verified": true,
+      "issue": ""
+    },
+    {
+      "id": "E005",
+      "term_id": "T005",
+      "term_zh": "吸脱附等温线",
+      "term_en": "adsorption-desorption isotherm",
+      "source_id": "S03",
+      "file": "source-cards/S03-isotherm.md",
+      "line": "",
+      "quote": "吸脱附等温线（adsorption-desorption isotherm）记录吸附量随相对压力的变化",
+      "read_scope": "",
+      "locator": "",
+      "verified": true,
+      "issue": ""
+    },
+    {
+      "id": "E006",
+      "term_id": "T006",
+      "term_zh": "孔径分布",
+      "term_en": "pore size distribution",
+      "source_id": "S03",
+      "file": "source-cards/S03-isotherm.md",
+      "line": "",
+      "quote": "孔径分布（pore size distribution）描述孔体积随孔宽的变化关系",
+      "read_scope": "",
+      "locator": "",
+      "verified": true,
+      "issue": ""
+    },
+    {
+      "id": "E007",
+      "term_id": "T007",
+      "term_zh": "",
+      "term_en": "",
+      "source_id": "S99",
+      "file": "old-notes.md",
+      "line": "",
+      "quote": "旧笔记残页，无出处",
+      "read_scope": "",
+      "locator": "",
+      "verified": false,
+      "issue": "missing",
+      "verification_note": "来源未提供或缺少对应文件"
+    },
+    {
+      "id": "E008",
+      "term_id": "T003",
+      "term_zh": "孔宽",
+      "term_en": "pore width",
+      "source_id": "S02",
+      "file": "source-cards/S02-pore-width.md",
+      "line": 9,
+      "quote": "孔宽分级采用 IUPAC 惯用口径：微孔孔宽小于 2 nm，介孔孔宽在 2 nm 到 50 nm 之间，大孔孔宽大于 50 nm。该分级只适用于孔结构表征语境，不适用于生物通道或裂隙宽度等其他用法。",
+      "read_scope": "命中所在段落",
+      "verified": true,
+      "issue": ""
+    }
+  ],
+  "changes": [
+    {
+      "version": "auto",
+      "time": "2027-01-02 10:37:39",
+      "action": "merge_duplicate_word_forms",
+      "before_ids": [
+        "T004"
+      ],
+      "merged_to": "T001",
+      "rationale": "归一化词形相同；合并别名、证据与出现次数，保留稳定 ID",
+      "terms_added": 0,
+      "pending_added": 0
+    },
+    {
+      "version": "C01",
+      "time": "2027-01-02 10:37:39",
+      "request_id": "audit_boundary",
+      "action": "update_boundary_from_material",
+      "term_id": "T003",
+      "before": {
+        "boundary": "待核对分级界限"
+      },
+      "after": {
+        "boundary": "仅限气体吸附与孔结构表征；孔宽分级采用材料原文口径：微孔 < 2 nm，介孔 2–50 nm，大孔 > 50 nm；其他分级体系未外推"
+      },
+      "outcome": "updated",
+      "evidence_id": "E008",
+      "rationale": "旧表边界标注为待核对；依据来源卡原文补全孔宽分级与适用范围"
+    }
+  ],
+  "run_log": [
+    {
+      "time": "2027-01-02 10:37:39",
+      "case_type": "C01_audit",
+      "input_dir": "E:\\腾讯应用宝文件管理\\协同工作区\\竞赛\\玻尔AI产品挑战赛_2026-12\\bohr-glossary-builder\\public-task\\C01",
+      "files_read": 8,
+      "sources": 3,
+      "candidates_scanned": 0,
+      "terms": 4,
+      "pending": 2,
+      "evidence": 7,
+      "tool": "build_glossary.py (python stdlib; deterministic regex/JSON)",
+      "elapsed_sec": 0.01,
+      "conditions": "offline; local materials only; no network; no fabricated citations",
+      "unresolved": [
+        "共有 2 条待补证条目（原因见 pending.json），不得当作已核验术语引用。"
+      ],
+      "events": []
+    }
+  ],
+  "audit": {
+    "case_type": "C01_audit",
+    "issues": [
+      {
+        "type": "unverified_to_pending",
+        "term_id": "T002",
+        "zh": "孔容",
+        "en": "pore size",
+        "reason": "concept_mismatch",
+        "detail": "旧表英文对应“pore size”与原文并列表达“孔容（pore volume）”不一致，需人工核对"
+      },
+      {
+        "type": "unverified_to_pending",
+        "term_id": "T007",
+        "zh": "无依据旧笔记术语",
+        "en": "unsupported note term",
+        "reason": "missing",
+        "detail": "旧条目引用的来源或原文未提供，无法核验"
+      }
+    ],
+    "merged_groups": [
+      {
+        "merged_to": "T001",
+        "merged_from": [
+          "T004"
+        ]
+      }
+    ],
+    "source_aliases": [],
+    "counts": {
+      "terms": 4,
+      "pending": 2,
+      "sources": 3,
+      "evidence": 7
+    }
+  },
+  "validation": {
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "pending_terms=2"
+    ],
+    "checks": {
+      "required_files": true,
+      "unique_term_ids": true,
+      "unique_evidence_ids": true,
+      "evidence_refs_valid": true,
+      "pending_reason_vocab": true
+    }
+  },
+  "uncertainties": [
+    "共有 2 条待补证条目（原因见 pending.json），不得当作已核验术语引用。"
+  ],
+  "report": "# 专业领域中英术语库建设总结\n\n- 案例类型：C01 旧表审计\n- 领域/子方向：多孔材料的气体吸附与孔结构表征\n- 实际读取材料：8 个文本/JSON 文件；登记来源 3 个\n- 收录术语：4 条（terms.json）；待补证：2 条（pending.json）；证据条目：7 条（evidence.json）\n- 收录标准：术语必须在所给材料中出现可逐字核验的双语表达或来源表项，且引文能在来源文件/来源卡中定位；否则进入 pending 并写明原因。\n- 说明：本技能只使用离线材料，不声称联网检索；所有引文保留 file/line/source_id，学术核验状态与整理状态分开记录。\n\n## 术语表\n\n| ID | 中文 | English | 子方向 | 证据 | 收录状态 |\n|---|---|---|---|---|---|\n| T001 | 比表面积 | specific surface area | 多孔材料的气体吸附与孔结构表征 | E001 | collected |\n| T003 | 孔宽 | pore width | 多孔材料的气体吸附与孔结构表征 | E003,E008 | collected |\n| T005 | 吸脱附等温线 | adsorption-desorption isotherm | 多孔材料的气体吸附与孔结构表征 | E005 | collected |\n| T006 | 孔径分布 | pore size distribution | 多孔材料的气体吸附与孔结构表征 | E006 | collected |\n\n## 待补证表\n\n| ID | 中文候选 | 英文候选 | 原因 | 详情 |\n|---|---|---|---|---|\n| P001 | 孔容 | pore size | concept_mismatch | 旧表英文对应“pore size”与原文并列表达“孔容（pore volume）”不一致，需人工核对 |\n| P002 | 无依据旧笔记术语 | unsupported note term | missing | 旧条目引用的来源或原文未提供，无法核验 |\n\n## 来源清单\n\n| ID | 文件 | 标题 | 读取范围 | 状态 |\n|---|---|---|---|---|\n| S01 | source-cards/S01-surface-pore.md | 气体吸附基础术语：比表面积与孔容 | 全文 | 已读取 |\n| S02 | source-cards/S02-pore-width.md | 孔宽与孔分级 | 全文 | 已读取 |\n| S03 | source-cards/S03-isotherm.md | 吸脱附等温线与孔径分布 | 全文 | 已读取 |\n\n## 变更与维护记录\n\n| 时间 | 动作 | 请求 | 结果/依据 |\n|---|---|---|---|\n| auto | merge_duplicate_word_forms |  | 归一化词形相同；合并别名、证据与出现次数，保留稳定 ID |\n| C01 | update_boundary_from_material | audit_boundary | 旧表边界标注为待核对；依据来源卡原文补全孔宽分级与适用范围 |\n\n## 限制与未完成项\n\n- 共有 2 条待补证条目（原因见 pending.json），不得当作已核验术语引用。",
+  "text": "# 专业领域中英术语库建设总结\n\n- 案例类型：C01 旧表审计\n- 领域/子方向：多孔材料的气体吸附与孔结构表征\n- 实际读取材料：8 个文本/JSON 文件；登记来源 3 个\n- 收录术语：4 条（terms.json）；待补证：2 条（pending.json）；证据条目：7 条（evidence.json）\n- 收录标准：术语必须在所给材料中出现可逐字核验的双语表达或来源表项，且引文能在来源文件/来源卡中定位；否则进入 pending 并写明原因。\n- 说明：本技能只使用离线材料，不声称联网检索；所有引文保留 file/line/source_id，学术核验状态与整理状态分开记录。\n\n## 术语表\n\n| ID | 中文 | English | 子方向 | 证据 | 收录状态 |\n|---|---|---|---|---|---|\n| T001 | 比表面积 | specific surface area | 多孔材料的气体吸附与孔结构表征 | E001 | collected |\n| T003 | 孔宽 | pore width | 多孔材料的气体吸附与孔结构表征 | E003,E008 | collected |\n| T005 | 吸脱附等温线 | adsorption-desorption isotherm | 多孔材料的气体吸附与孔结构表征 | E005 | collected |\n| T006 | 孔径分布 | pore size distribution | 多孔材料的气体吸附与孔结构表征 | E006 | collected |\n\n## 待补证表\n\n| ID | 中文候选 | 英文候选 | 原因 | 详情 |\n|---|---|---|---|---|\n| P001 | 孔容 | pore size | concept_mismatch | 旧表英文对应“pore size”与原文并列表达“孔容（pore volume）”不一致，需人工核对 |\n| P002 | 无依据旧笔记术语 | unsupported note term | missing | 旧条目引用的来源或原文未提供，无法核验 |\n\n## 来源清单\n\n| ID | 文件 | 标题 | 读取范围 | 状态 |\n|---|---|---|---|---|\n| S01 | source-cards/S01-surface-pore.md | 气体吸附基础术语：比表面积与孔容 | 全文 | 已读取 |\n| S02 | source-cards/S02-pore-width.md | 孔宽与孔分级 | 全文 | 已读取 |\n| S03 | source-cards/S03-isotherm.md | 吸脱附等温线与孔径分布 | 全文 | 已读取 |\n\n## 变更与维护记录\n\n| 时间 | 动作 | 请求 | 结果/依据 |\n|---|---|---|---|\n| auto | merge_duplicate_word_forms |  | 归一化词形相同；合并别名、证据与出现次数，保留稳定 ID |\n| C01 | update_boundary_from_material | audit_boundary | 旧表边界标注为待核对；依据来源卡原文补全孔宽分级与适用范围 |\n\n## 限制与未完成项\n\n- 共有 2 条待补证条目（原因见 pending.json），不得当作已核验术语引用。",
+  "files": [
+    "terms.json",
+    "pending.json",
+    "sources.json",
+    "evidence.json",
+    "changes.json",
+    "run-log.json",
+    "summary.md",
+    "audit.json",
+    "validation.json",
+    "result.json"
+  ]
+}

@@ -1,0 +1,109 @@
+[
+  {
+    "version": "auto",
+    "time": "2027-01-02 10:37:39",
+    "action": "merge_duplicate_word_forms",
+    "before_ids": [
+      "T004"
+    ],
+    "merged_to": "T001",
+    "rationale": "归一化词形相同；合并别名、证据与出现次数，保留稳定 ID",
+    "terms_added": 0,
+    "pending_added": 0
+  },
+  {
+    "version": "C03",
+    "time": "2027-01-02 10:37:39",
+    "request_id": "R1",
+    "request": "核对孔容的中英对应关系，依据原文证据修正错误英文名",
+    "action": "correct_correspondence",
+    "term_id": "T002",
+    "before": {
+      "en": "pore size"
+    },
+    "after": {
+      "en": "pore volume"
+    },
+    "outcome": "corrected",
+    "rationale": "依据材料中“孔容 / pore volume”的逐字对应更正英文名",
+    "terms_added": 0,
+    "pending_added": 0
+  },
+  {
+    "version": "C03",
+    "time": "2027-01-02 10:37:39",
+    "request_id": "R2",
+    "request": "合并重复词形“比表面”和“比表面积”，保留稳定 ID 并记录合并去向",
+    "action": "merge_duplicate_word_forms",
+    "outcome": "completed",
+    "rationale": "重复词形按归一化中英文键合并；保留最早稳定 ID，其余 ID 记入 merged_from 与 aliases",
+    "terms_added": 0,
+    "pending_added": 0,
+    "merged_groups": [
+      {
+        "merged_to": "T001",
+        "merged_from": [
+          "T004"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "C03",
+    "time": "2027-01-02 10:37:39",
+    "request_id": "R3",
+    "request": "处理同一论文的不同入口：S01 与 S04 只保留一个主来源，其余记为来源别名，不重复计证据",
+    "action": "deduplicate_source_entries",
+    "outcome": "completed",
+    "rationale": "以 DOI + 标题归一化识别同论文重复入口；保留主来源 ID，其余映射为 source_alias，不重复计证据",
+    "source_aliases": [
+      {
+        "duplicate": "S04",
+        "canonical": "S01"
+      }
+    ],
+    "terms_added": 0,
+    "pending_added": 0
+  },
+  {
+    "version": "C03",
+    "time": "2027-01-02 10:37:39",
+    "request_id": "R4",
+    "request": "核对孔宽边界，按材料原文补全孔宽分级与使用边界",
+    "action": "check_and_update_boundary",
+    "term_id": "T003",
+    "outcome": "updated",
+    "before": {
+      "boundary": "待核对分级界限"
+    },
+    "after": {
+      "boundary": "仅限气体吸附与孔结构表征；孔宽分级采用材料原文口径：微孔 < 2 nm，介孔 2–50 nm，大孔 > 50 nm；其他分级体系未外推"
+    },
+    "rationale": "边界已按证据中的限定语句更新",
+    "terms_added": 0,
+    "pending_added": 0
+  },
+  {
+    "version": "C03",
+    "time": "2027-01-02 10:37:39",
+    "request_id": "R5",
+    "request": "尝试新增回滞环（hysteresis loop），若没有可逐字核验的原文则进入待补证表",
+    "action": "add_new_term",
+    "outcome": "pending",
+    "pending_id": "P002",
+    "rationale": "无逐字原文证据（access_failed），按规则进入待补证表",
+    "terms_added": 0,
+    "pending_added": 1
+  },
+  {
+    "version": "C03",
+    "time": "2027-01-02 10:37:39",
+    "request_id": "R6",
+    "request": "说明未取得全文的影响：不得编造引文，记录访问受限及其对术语收录的影响",
+    "action": "record_access_limitation",
+    "outcome": "recorded",
+    "rationale": "未取得全文/访问受限已在待补证表与不确定性中记录；仅使用实际读到的本地材料，未编造引文",
+    "terms_added": 0,
+    "pending_added": 0
+  }
+]

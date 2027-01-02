@@ -1,0 +1,36 @@
+{
+  "case_type": "C01_audit",
+  "issues": [
+    {
+      "type": "unverified_to_pending",
+      "term_id": "T002",
+      "zh": "孔容",
+      "en": "pore size",
+      "reason": "concept_mismatch",
+      "detail": "旧表英文对应“pore size”与原文并列表达“孔容（pore volume）”不一致，需人工核对"
+    },
+    {
+      "type": "unverified_to_pending",
+      "term_id": "T007",
+      "zh": "无依据旧笔记术语",
+      "en": "unsupported note term",
+      "reason": "missing",
+      "detail": "旧条目引用的来源或原文未提供，无法核验"
+    }
+  ],
+  "merged_groups": [
+    {
+      "merged_to": "T001",
+      "merged_from": [
+        "T004"
+      ]
+    }
+  ],
+  "source_aliases": [],
+  "counts": {
+    "terms": 4,
+    "pending": 2,
+    "sources": 3,
+    "evidence": 7
+  }
+}
